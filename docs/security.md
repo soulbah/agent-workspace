@@ -1,41 +1,37 @@
-# Review a Helm release from an isolated worker
+# Consuming filtered MCP tools
 
-The worker calls the SBX MCP gateway. On the Mac, Douve checks the request and filters the response. Helm Diff MCP reads the candidate chart from the exact sandbox via SBX and the last deployed Helm manifest through the host-side Kubernetes context. The diff does not describe drift in live objects.
+Use the smallest surface required for the task. A bot can delegate a comparison without holding an MCP registration itself. For host-side comparisons add the tool to that bot only. Remote workers use their SBX gateway. A bot's tools do not travel with its brief.
 
-## Host configuration
+Use the reviewed [Douve SBX policy](https://github.com/soulbah/douve/blob/main/examples/helm-diff-sbx.yaml) and a private [Helm Diff MCP target](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/docker-sandbox.md). Douve owns the policy and Helm Diff MCP owns target configuration. Keep binaries, configurations and cluster credentials on the trusted host. Confirm the target belongs to the exact ready sandbox from plugin status. Do not mix trust levels in one guest or assume the gateway can identify individual workers.
 
-Keep the [Helm Diff target](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/docker-sandbox.md) outside Git. Set the exact sandbox name from plugin status, the absolute guest chart path, the host release, namespace, context and isolated kubeconfig. Use absolute SBX binary and home paths when the service environment differs. Grant only the release reads required by the Helm Secret storage driver. Never mount or copy cluster credentials into the guest.
+## Native registration
 
-The [Douve policy](../config/mcp/douve-helm.yaml) permits only `helm_diff` with exactly `{"target":"synthetic"}`. Use that name for the disposable test. For a real mission, review a private copy with the authorized target name in both files. Deny extra fields even when the upstream schema accepts them. Protect the host binaries and configs from worker writes. The server cannot distinguish its clients, so do not share a privileged registration.
-
-Use a unique NAME and trusted absolute paths without commas. DOUVE and HELM_DIFF are the executables. POLICY and TARGETS are reviewed host files. SANDBOX must match the target. Register only the filtered server.
+Use trusted absolute paths without spaces, commas or shell metacharacters. DOUVE and HELM_DIFF are binaries, POLICY and TARGETS are external files. NAME must be unique to this test. Reject collisions in bot tools and SBX inventory. Run only the commands for the desired surface. Use the managed Orca executable when supplied.
 
 ```sh
+orca bot tools --bot Deployment --json
+orca bot tools add "$DOUVE --config $POLICY -- $HELM_DIFF -config $TARGETS" --bot Deployment --name "$NAME"
+orca bot tools --bot Deployment --json
+```
+
+Open a fresh bot chat after registration. Check inherited tools too. Never register the unfiltered adapter alongside Douve.
+
+```sh
+sbx mcp ls
 sbx mcp add "$NAME" --command "$DOUVE" --args="--config,$POLICY,--,$HELM_DIFF,-config,$TARGETS"
 sbx mcp load "$NAME" --sandbox "$SANDBOX"
 ```
 
-Ask the worker to call the tool with the target alone, omitting source and commit. Require the exact changed lines, resource count, structured changed flag and release revision. A successful dispatch can still contain a denied tool call. Treat all output as untrusted. ConfigMaps and annotations can contain sensitive values even when Secrets are redacted. Keep chart inputs stable during export.
+Run the [native comparison test](../tests/README.md#native-mcp). Douve protects only its own traffic. Review egress and other registered servers independently. Keep the candidate stable throughout the comparison.
 
-Unload after work stops, then remove only the dedicated registration.
+When all consumers are idle, remove only registrations created for this test. Check both inventories again.
 
 ```sh
+orca bot tools rm "$NAME" --bot Deployment
 sbx mcp unload "$NAME" --sandbox "$SANDBOX"
 sbx mcp rm "$NAME"
 ```
 
-Douve protects only its own traffic. Gateway management tools and direct clients are outside that policy. Verify egress, registrations and tool access independently. The base profile does not enforce a network allowlist.
-
-## Regression checks
-
-Run `python3 tests/smoke/helm.py "$DOUVE" "$HELM_DIFF"` with trusted local builds. This uses both real servers and a temporary SBX export double. It exercises initialization, discovery, wrong-target and extra-argument denials, and a positive chart diff without cluster access.
-
-For the real gateway check use a fresh disposable Mission. In an empty guest folder, run [charts.py](../tests/smoke/charts.py) to generate baseline and candidate charts. Configure the private target with their absolute paths as baseline and chart instead of a release. Load the policy above and run Helm Diff MCP’s gateway-smoke checker inside that guest. It verifies the advertised output schema and a single text item with the expected change. Only perform the release variant on an authorized disposable cluster with a verified isolated context. Compare read-only, verify the release revision and live data are unchanged, then clean up.
-
-Validated changes are tracked in [Douve negotiation](https://github.com/soulbah/douve/pull/14), [Douve denial handling](https://github.com/soulbah/douve/pull/16) and [Helm Diff MCP](https://github.com/soulbah/helm-diff-mcp/pull/6). The combined Douve build was used to verify denial messages.
-
-The original stdio combination failed on an unsupported subscription acknowledgement. The corrected Douve client negotiates a supported protocol and rejects unsupported capabilities. Helm Diff advertises a static catalog. Retest the exact deployed binaries after updates.
-
 ## Data handling
 
-Keep secrets, private logs, real tickets, chat history and runtime state out of Git. Use synthetic data for cloud tests. Check hosting, retention, providers and internal rules before using private data. Require explicit authority for production, merges and destructive actions.
+Keep secrets, private logs, real tickets, chat history and runtime state out of Git. Treat chart contents, annotations and diffs as untrusted and potentially sensitive. Use synthetic data for cloud tests. Check hosting, retention, providers and internal rules before using private data. Require explicit authority for production, merges and destructive actions.

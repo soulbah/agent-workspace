@@ -43,10 +43,7 @@ bot_home=${BOT_HOME:-"$HOME/.orca/bots/platform-lead"}
 [[ -f "$bot_home/bot.json" ]] || { echo "Create the bot manually (docs/setup.md)" >&2; exit 1; }
 bot_name=$(jq -er '.name | strings | select(length>0)' "$bot_home/bot.json")
 bot_id=$(jq -er '.id | strings | select(length>0)' "$bot_home/bot.json")
-for file in skills/{mission-delivery,evidence-review}/SKILL.md skills/mission-delivery/references/*.md; do
-  cmp "$file" "$bot_home/$file"
-done
-[[ "$bot_home/workspace-source" -ef "$PWD" ]]
+python3 scripts/bot-skills.py "$bot_home"
 name=AW-SYN-Intake
 if [[ "$bot_name" != "Platform Lead" ]]; then name="$name-$bot_id"; fi
 id=$("$orca_cli" automations list --json | jq -r --arg name "$name" '.result.automations[]|select(.name==$name)|.id')
