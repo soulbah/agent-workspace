@@ -1,43 +1,66 @@
-# Mac setup
+# Set up your first bot
 
-Tested on Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.7. For an older installation, review and run `orca plugin update soulbah.sbx-orca` first. Verify the publisher and release fingerprint if Orca requests approval. See [validation details](acceptance.md). Use Bash, Git, jq, curl, Python 3, a trusted checkout at a stable path and a signed-in Docker account. Check `orca status --json`, `sbx ls`, `orca skills get orchestration` and `orca skills get orca-cli`. Use ORCA_CLI_COMMAND when provided by the managed session.
+Start with Platform Lead for cross-repository work or [choose a specialist](../orca/README.md). Local questions need Orca, a signed-in agent and the bot's assigned skills. Add SBX for isolated execution.
 
-## Manual bot configuration
+## Link the bot to the checkout
 
-Create the host Lead under Bots → New bot. Use the exact name from [its SOUL](../bots/platform-lead/SOUL.md). Copy the role into the bot’s SOUL, preserving existing safeguards. Repeat for the other eight [roles](../bots/) when activating them. Choose an authorized harness and review permissions, connectors and project access. Leave generated bot.json, AGENTS.md and memory alone.
-
-Each specialist can coordinate its own Run. Test with a scoped synthetic question, then request one isolated worker. Verify the specialist owns its Item and Run and reports directly without a Lead dispatch. When the coordinator cannot inspect the checkout itself, budget a second worker for independent review.
-
-After creating each bot, link the trusted checkout and its assigned skills once. Run from the repository root with the actual bot directory. The helper matches the native bot name to its SOUL, adds missing links and refuses conflicts. Omit `--link` to check without writing. Rerun after changing [assignments](../skills/roles.txt). Review obsolete links manually, since other tools also use the skills directory.
+1. Keep the [checkout](../README.md#try-it-locally) at a stable, trusted path. Bot links follow local edits immediately.
+2. In Orca, open **Bots → New bot**. Set the name to **Platform Lead** and copy [its role](../bots/platform-lead/SOUL.md) into the bot's SOUL. Preserve existing safeguards. Choose the agent and review its permissions. Leave connectors off for the first check.
+3. From the repository root, link the skills and verify them. Use the actual bot directory if it differs.
 
 ```sh
-python3 scripts/bot-skills.py "$HOME/.orca/bots/platform-lead" --link
+export BOT_HOME="$HOME/.orca/bots/platform-lead"
+python3 scripts/bot-skills.py "$BOT_HOME" --link
+python3 scripts/bot-skills.py "$BOT_HOME"
 ```
 
-These links follow local edits. Use a reviewed checkout protected from untrusted writes. No development skills are required. Authorize tracking, socket calls and remote dispatch in the request. For development tests select native Codex gpt-6.1-terra high. For Claude follow the [dispatch guide](../skills/mission-delivery/references/models.md) and [SBX authentication instructions](https://docs.docker.com/sandboxes-cli/agents/claude-code/). Host login does not establish worker authentication.
+The check prints `Platform Lead verified 2 skills`. Start a fresh chat and send the [local intake request](../tests/fixtures/intake.txt). Expect the bot to identify its role, state the two-cycle correction limit and keep the request local.
 
-## Native setup
+Repeat for each specialist, using the exact name from its SOUL. The linker adds missing links and refuses conflicts. After changing [assignments](../skills/roles.txt), rerun it and review obsolete links manually.
 
-Run `scripts/setup.sh` from the checkout. Set BOT_HOME to the actual bot folder for a specialist. The default is Platform Lead. The script checks tools, requests plugin installation if missing, wakes an idle plugin through its native panel if the socket is missing, waits for connectivity, prints the plugin plan and approval hash, checks the saved grant and prepares a disabled smoke automation. It never edits bots. If Orca requests approval, verify publisher soulbah, version, commit and Mac execution rights. Rerun with ORCA_PLUGIN_APPROVAL set to Orca’s fingerprint for this exact version only. Review drift before accepting changes. Inspect duplicates and mismatches without overwriting existing objects.
+## Enable isolated work
 
-In Docker Sandbox Workspaces save only the canonical path of [base.sbxenv.yaml](../sandbox/environments/base.sbxenv.yaml) for testing. Preview saved configuration should show Codex, 2 CPUs, 4 GB, skills off and only the Orca Server kit, with no project mount. After review, Authorize saved configuration grants unattended use in both modes to **every process running as the same local account**. Revoke approval withdraws it. The [plugin](https://github.com/soulbah/sbx-orca/blob/main/docs/automation.md) requires this initial authorization once per configuration. Never automate the click or write to plugin storage.
+The verified macOS configuration uses Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.7. Install Bash, Git, Python 3, jq and curl. Sign in to Docker and configure agent authentication for the guest separately. Run these commands from the repository root.
 
-If setup reports a missing grant, rerun it after the initial panel approval. Review [additional profiles](../sandbox/README.md) separately, including exact paths and order. Preserve existing inputs at their original locations while their instances exist. Recheck changes before authorizing them.
+```sh
+orca status --json
+sbx ls
+scripts/setup.sh
+```
+
+Setup requests plugin installation from the community catalog if missing. If approval is required, review the publisher, release fingerprint and local execution rights. Pass the approved fingerprint as `ORCA_PLUGIN_APPROVAL` only for that installation. Setup stops on a version mismatch. Review the [plugin release](https://github.com/soulbah/sbx-orca/releases/tag/v2026.1220.7) before changing versions.
+
+### Authorize the base configuration
+
+Setup prints the plan and its approval hash. A missing grant stops setup before it creates an automation.
+
+1. In **Docker Sandbox Workspaces**, save the absolute path to [base.sbxenv.yaml](../sandbox/environments/base.sbxenv.yaml).
+2. Choose **Preview saved configuration**. Expect Codex, two CPUs, 4 GB, skill sharing off and the plugin's Orca Server kit. No project directory should be mounted.
+3. Choose **Authorize saved configuration** after reviewing the plan. Run `scripts/setup.sh` again.
+
+**Approval covers every process running under the same local account**, in Workspace and Mission modes. Use **Revoke approval** to stop unattended use. A change to paths, file order, content or the effective plan requires a new review. Preserve existing files while their instances depend on them.
+
+### Verify the setup
+
+Setup prints the ID of a paused intake automation. Repeating setup returns the same ID. The check uses Codex Terra at high effort in a new chat. Verify model access before running it. Set `ID` to that value to run the local check on demand.
+
+```sh
+orca automations run "${ID:?Set ID to the paused automation ID}" --json
+orca automations runs --id "$ID" --json
+```
+
+For a first isolated run, use the [Workspace request](../tests/fixtures/workspace.txt) with a fresh request key and instance ID. Verify the worker reports the requested commit and a clean checkout. Replay the same request in the same chat to inspect existing work.
 
 ## Shared skills
 
-Orca bot import migrates another app's bots. It does not apply the role map to existing homes. Keep the native directory links above. SBX has a separate persistent catalog. From a clean reviewed checkout matching the trusted default branch, inspect it before any installation. Stop on unrelated entries or conflicting sources. For an empty store:
+Specialized profiles use the native SBX catalog. Inspect it with `sbx skills ls --json`. Use a clean checkout of the reviewed default branch and confirm Git access. Stop if the store contains unrelated entries or conflicting sources.
+
+For an empty store, run this in Bash from the repository root.
 
 ```bash
-sbx skills ls --json
 names=()
 for path in skills/*/SKILL.md; do names+=("$(basename "$(dirname "$path")")"); done
 sbx --no-input skills add soulbah/agent-workspace --skill "$(IFS=,; echo "${names[*]}")"
-scripts/setup.sh platform-engineering
 ```
 
-Check each intended profile by name. Setup compares the exact catalog and complete directories against this checkout. Git installation needs native repository access and has no documented revision pin. Record the verified checkout SHA. With consumers idle, update only those names via `sbx skills update "${names[@]}"`, verify again and start fresh sessions. Never import all Mac skills. A read-only guest sees the whole store at startup. Role selection controls context, not permissions.
-
-## Verify
-
-Run setup again and expect the same automation ID. Use `orca automations run "$ID" --json` with that ID, then `orca automations runs --id "$ID" --json`. Expect the selected bot’s role, a two-cycle limit and local triage without workers. Continue with the [test scenarios](../tests/README.md). A completed automation can precede worker reports. Inspect the Item and Run through final verification.
+Authorize the [ordered files for your profile](../sandbox/README.md) and run `scripts/setup.sh platform-engineering` or substitute the profile name. Setup compares the exact catalog and complete directories against this checkout. Git installation needs native repository access and has no documented revision pin. Record the verified checkout SHA. Rebuild the names array above before updating. With consumers idle, update only those names via `sbx skills update "${names[@]}"`, verify again and start fresh sessions. Keep unrelated host skills out of the store. A read-only guest sees the whole store at startup. Role selection controls context, not permissions.

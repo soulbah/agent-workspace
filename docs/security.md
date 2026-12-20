@@ -1,4 +1,4 @@
-# Consuming filtered MCP tools
+# Compare Helm charts through Douve
 
 Use the smallest surface required for the task. A bot can delegate a comparison without holding an MCP registration itself. For host-side comparisons add the tool to that bot only. Remote workers use their SBX gateway. A bot's tools do not travel with its brief.
 
@@ -15,6 +15,8 @@ test "$(shasum -a 256 "$POLICY" | cut -d ' ' -f1)" = 48902dffb7da45ce4f68cd1a2df
 
 Use trusted absolute paths without spaces, commas or shell metacharacters. DOUVE and HELM_DIFF are binaries, POLICY and TARGETS are external files. Use a stable NAME for each approved target and trust scope. Inspect both inventories. Register once only if absent. For an existing route verify executable, arguments, policy hash, target identity and consumers before reuse. Stop on collisions or uncertain ownership. Run only the commands for the desired surface. Use the managed Orca executable when supplied.
 
+### Host bot
+
 ```sh
 orca mcp list --json
 orca bot tools --bot Deployment --json
@@ -23,6 +25,8 @@ orca bot tools --bot Deployment --json
 ```
 
 Open a fresh bot chat after registration. Check inherited tools too. Never register the unfiltered adapter alongside Douve.
+
+### Sandbox worker
 
 ```sh
 sbx mcp ls
@@ -35,6 +39,8 @@ For each approved guest, recheck its exact SBX ID against plugin status, then at
 sbx mcp load "$NAME" --sandbox "$SANDBOX"
 ```
 
+## Verify and detach
+
 Gate use on the [native comparison test](../tests/README.md#native-mcp) with disposable inputs. A missing denial, unavailable tool or failed positive control blocks use. Remove the test route on failure. Douve protects only its own traffic. Review egress and other registered servers independently. Keep the candidate stable throughout the comparison.
 
 Detach only the finished consumer with `sbx mcp unload "$NAME" --sandbox "$SANDBOX"`. Confirm a second authorized consumer still passes the probe. Preserve shared registrations and credentials. Only for a retired disposable target with all consumers detached, remove its dedicated registrations with `orca bot tools rm "$NAME" --bot Deployment` and `sbx mcp rm "$NAME"`.
@@ -43,4 +49,4 @@ Dynamic discovery may allow reattachment. Unloading is not revocation. Do not ex
 
 ## Data handling
 
-Keep secrets, private logs, real tickets, chat history and runtime state out of Git. Treat chart contents, annotations and diffs as untrusted and potentially sensitive. Restrict Orca Cloud to authorized personal tests through March 2027 at the latest. Check hosting, retention, providers and internal rules before using company data. Require explicit authority for production, merges and destructive actions.
+Keep secrets, private logs, real tickets, chat history and runtime state out of Git. Treat chart contents, annotations and diffs as untrusted and potentially sensitive. Use synthetic data for cloud tests. Verify hosting, retention, provider permissions and data handling rules before enabling a connector. Require explicit authority for production, merges and destructive actions.
