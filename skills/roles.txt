@@ -1,9 +1,9 @@
-platform-lead
-infrastructure kubernetes-diagnosis iac-review
-deployment deployment-review kubernetes-diagnosis
-delivery pipeline-recovery deployment-review
-sentinel telemetry-analysis incident-triage
-reliability slo-evaluation telemetry-analysis
-incident-responder incident-triage kubernetes-diagnosis telemetry-analysis
-security-compliance security-review iac-review
-agent-engineer agent-evaluation
+kubernetes-diagnosis infrastructure deployment incident-responder
+iac-review infrastructure security-compliance
+deployment-review deployment delivery
+pipeline-recovery delivery
+incident-triage incident-responder sentinel
+telemetry-analysis sentinel reliability incident-responder
+slo-evaluation reliability
+security-review security-compliance
+agent-evaluation agent-engineer

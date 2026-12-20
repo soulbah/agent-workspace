@@ -12,7 +12,7 @@ Git holds [roles](bots/) and [skills](skills/). Orca owns Items, Runs and dispat
 
 ## Operational skills
 
-Every bot has mission-delivery and evidence-review. The [role map](skills/roles.txt) lists additional skills discovered in each bot home. Platform Lead delegates by task. A specialist can own its own Run. Load only the matching procedure and use the [native task brief](skills/mission-delivery/references/coordination.md) for remote work. SBX keeps host skill sharing off. No worker installation or shared catalog is required.
+Every bot has mission-delivery and evidence-review. The [role map](skills/roles.txt) lists each specialty followed by its primary bot and any other bots that use it. Platform Lead delegates by task. A specialist can own its own Run. Load only the matching procedure and use the [native task brief](skills/mission-delivery/references/coordination.md) for remote work. SBX keeps host skill sharing off. No worker installation or shared catalog is required.
 
 [Operational cases](tests/fixtures/skills.json) · [Native MCP consumption](docs/security.md)
 

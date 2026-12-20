@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Review an authorized artifact, access policy, or software supply chain for security risks and actionable defensive remediation.
+description: Review effective permissions, Kubernetes RBAC, least privilege, Trivy findings or software supply chain risk. Use for access decisions even when grants are declared in code.
 ---
 
 # Security review
