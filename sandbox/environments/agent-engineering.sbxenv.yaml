@@ -1,0 +1,4 @@
+schemaVersion: "1"
+kits:
+  - sbx/task:3.50.0@sha256:8f10d2f5e5fd63d4a2b122cc6cd704bc397481fbdb148ca03563d88c0438799c
+  - sbx/vale:3.14.2@sha256:a45e0bf8a09bf1734e87bfbb1082da739ee9ea5e6888acaae16020245154392c
