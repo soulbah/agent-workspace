@@ -22,7 +22,7 @@ The base retains Codex, 2 CPUs, 4 GB and `skills: off`. No `workspace`, `additio
 
 ## Remote review
 
-The skill in `skills/evidence-review/SKILL.md` is distributed with the repository through Git, without a host mount or a copy from a local skills store. The file must be present in the commit or branch cloned by the worker. Give the worker its path explicitly and ask it to read the file; verify that it is available in the remote workspace. Automatic discovery by each harness has not been established. These profiles do not include Docker development skills.
+From the reviewed host checkout, embed `evidence-review` in the [native task brief](../skills/mission-delivery/references/coordination.md). Verify the revision and the worker’s actual findings. No project clone, shared skill store or development skill is required in the guest for this procedure.
 
 ## Validation and operation
 

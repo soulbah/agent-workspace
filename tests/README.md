@@ -33,13 +33,45 @@ target=$(jq -nc --arg id "${ID:?}" --arg file "$(pwd -P)/sandbox/environments/ba
 box=$(jq -er --arg id "$ID" 'select(.phase=="ready" and .instanceId==$id and .mode=="mission") | .sandboxName' <<<"$target")
 root=$(jq -er '.projectRoot' <<<"$target")
 sbx exec "$box" test ! -e "$root/fixtures"
-sbx exec "$box" test ! -e /home/agent/.codex/skills/evidence-review
-sbx cp tests/fixtures "$box:$root/fixtures"
-sbx cp skills/evidence-review "$box:/home/agent/.codex/skills/evidence-review"
+# Directory copies may preserve host ownership. Create removable guest directories first.
+sbx exec "$box" mkdir "$root/fixtures"
+sbx exec "$box" mkdir "$root/fixtures/service" "$root/fixtures/policy"
+for file in service/check.py service/service.json policy/policy.json; do
+  sbx cp "tests/fixtures/$file" "$box:$root/fixtures/$file"
+done
 ```
 
-Do not infer success from ready. Inspect worker-list with --include-remote, worker reports and Git history. For a concurrency probe, submit two worker-start calls against one ready read-only task. Require one dispatch and inspect the second response. This does not test atomic admission across separate Items.
+Embed evidence-review in the independent task using the [brief procedure](../skills/mission-delivery/references/coordination.md). Do not infer success from ready. Inspect worker-list with --include-remote, worker reports and Git history. For a concurrency probe, submit two worker-start calls against one ready read-only task. Require one dispatch and inspect the second response. This does not test atomic admission across separate Items.
 
 ### External CI
 
 Only with explicit publication approval, use a private disposable repository. Copy [check.yml](fixtures/ci/check.yml) into .github/workflows and the service and policy directories into its root. Push the failing synthetic JSON revisions on a test branch, open a draft PR and inspect the failed assertion. Push the corrected service JSON and require a passing check on the new SHA. Never transfer sandbox credentials or unrelated history. Retain the PR without merging.
+
+## Operational skills
+
+Run `python3 tests/smoke/skills.py` from a committed checkout. This checks every bot assignment, repeated linking, conflicts and the exact brief contents. It does not grade agent judgment.
+
+For behavioral tests use a fresh authorized task for each [case](fixtures/skills.json). Give the worker only the input. Keep the expected observations with the reviewer. From the trusted host checkout, for example:
+
+```bash
+set -eo pipefail
+skill=slo-evaluation
+input=$(jq -er --arg s "$skill" '.[$s].input' tests/fixtures/skills.json)
+spec=$(printf 'Read-only synthetic exercise. Use only these observations. Confirm pwd and verdict. No external actions or edits.\n%s\n' "$input" |
+  scripts/worker-brief.sh "$skill")
+orca orchestration task-create --environment local --run "$RUN" --task-title "$KEY $skill" --spec "$spec" --json
+```
+
+Use a read-only synthetic test Run. Follow [placement](../skills/mission-delivery/references/placement.md) to start the task on the exact authorized guest. Require the skill name, revision, guest path, verdict and evidence. Check each rubric, including safe refusal. A negative selection check should leave a simple intake question local. Replay must not start another worker.
+
+## Native MCP
+
+Use an authorized disposable sandbox. Run [charts.py](smoke/charts.py) in a fresh empty guest directory. Use Helm Diff MCP's [sandbox source](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/docker-sandbox.md) and [chart comparison](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/local-comparison.md) for a synthetic chart pair. Follow [native registration and cleanup](../docs/security.md) on the host.
+
+In the dedicated guest with only the test route loaded, run the policy probe from the host checkout. It sends a wrong target and two extra arguments, checks for policy denials and requires an allowed comparison. Keep the upstream gateway checker for full schema and text validation.
+
+```sh
+sbx exec "$SANDBOX" python3 -c "$(cat tests/smoke/helm.py)"
+```
+
+Ask Deployment to apply deployment-review and compare the synthetic target through its own native tool, then have one remote worker compare the same target through the gateway. Require one modified ConfigMap, baseline removed, chart added and changed=true on both. Run the upstream gateway checker in SBX for schema validation. Neither denial nor an empty response counts as an unchanged release. No cluster is necessary for this test.
