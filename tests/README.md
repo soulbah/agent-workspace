@@ -29,6 +29,39 @@ Transfer only the bundles with `sbx cp`. Give the coordinator the guest paths an
 [contradiction](fixtures/checkout/impossible-request.txt) separate. Require escalation
 without weakening the tests. The scripted Mission below isolates graph mechanics.
 
+### Native admission and decisions
+
+Use a fresh key. For the open assessment, prepare clean guest clones and allow
+only read-only assessment until a decision. Give the owner authority to decide
+bounded service-only corrections. Keep the tests and contract immutable.
+Deliver the same request twice at the same time to one existing owner chat
+using two one-shot automations. Check both receipt timestamps and the chat ID.
+Count all matching Items and Runs, including closed ones. Require one plan,
+concurrent independent assessments, a documented decision, correction on
+demonstrated failure, and independent verification depending on the correction.
+Inspect the host DAG, guest dispatch IDs, test output and clean Git revisions.
+Repeat through two independent forwarding chats. Only the receiver admits work.
+
+For a separate decision probe, create a disposable read-only task on a fresh
+Run. On the coordinator, with TASK set to its ID:
+
+```sh
+orca orchestration gate-create --task "$TASK" --question 'Is the scope approved?' --json
+orca orchestration gate-create --task "$TASK" --question 'Is there budget?' --json
+orca orchestration gate-list --run "$RUN" --full --json
+orca orchestration task-list --run "$RUN" --json
+```
+
+Try a permitted read-only worker launch before resolution. Require
+`task_not_startable` and zero dispatches. Resolve one gate and verify the
+task remains blocked. After both approvals, race two launches for that same
+task. Require one dispatch. Replay the successful launch with its exact
+`--retry-request` receipt and check the same dispatch again.
+
+On another harmless task test a refusal. Mark the task failed **before**
+resolving the gate. Assert failed status survives resolution, starting it is
+refused and no dispatch exists. Never treat a free-text answer as enforcement.
+
 ### Mission fixture preparation
 
 From the checkout root set ID to the fresh instance ID in the prompt. These commands target only that disposable Mission. In production, workers clone authorized Git sources directly.
