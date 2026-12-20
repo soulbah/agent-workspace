@@ -20,6 +20,8 @@ Orca Desktop 1.4.315, SBX v0.57.0 and marketplace sbx-orca 2026.1220.7 on a 12-c
 
 ## Native evidence
 
+In run_d9f43daa4e3e the Lead selected checkout and timeout reviews from an open readiness question. The guest could not establish the catalog revision. After host verification of evidence-review against 92696bb, the bot launched both existing tasks at 17:40:51 UTC. Guest run_f670143c571c recorded Terra high for ctx_e6220f79d9e1 and ctx_81ed7f6bcfd8. The [provenance check](../skills/mission-delivery/references/placement.md#skill-provenance) now makes this a host responsibility. The shell check passed on the guest. The initial intervention is not evidence of autonomous recovery from missing provenance.
+
 In run_8c8ba13742b8 the host created tasks 17ff69c3b21d and a8ab89da6ae4 for independent edits. Check bd6542ef2c76 depended on both. Execution succeeded while the original assertion failed (45 > 40). Correction be75f0a8f945 depended on that diagnostic. Review be396f091455 depended on the correction. The 40-second ceiling was the synthetic policy change. The correction changed only the service. Remote worker-show recorded Terra xhigh for the correction. Request 2a229867-446e-4097-9142-0061ca253052 replayed through task-create. The separate contradiction task bc1849d746ed escalated 0 versus 300 with no changes despite passing tests.
 
 Compare `orca orchestration task-list --run RUN --full --json` with `worker-list --include-remote` and `worker-show --environment SERVER --dispatch ID --full --json`. Remote run_cb61e9e35149 had matching task IDs with local execution records and no host dependency edges. The host DAG is authoritative. The earlier untracked correction in run_8b0a719f4bbd did not recur. Its cause remains unknown.

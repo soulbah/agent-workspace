@@ -17,7 +17,7 @@ Record key, revision, Run, tasks, dispatches, instance ID, SBX ID, host, selecto
 
 Read only the relevant SOUL files under workspace-source/bots. Consult a specialist bot through its address from `orca bot list --json` when needed. Explicitly give each worker its role, objective, trusted inputs, exclusive path, limits, test command, acceptance criteria and expected evidence. Give every worker the defect reporting rule and the responsible repository. Select by the task, using workspace-source/skills/roles.txt for defaults. Workers inherit neither the SOUL nor the bot catalog. Use evidence-review for independent verification. For a task needing no special procedure, send the brief directly.
 
-For specialized work use the verified SBX read-only store. Check `sbx skills ls --json` against the approved catalog before launch. Give each worker its skill name and revision. Require discovery, relevant references and applied evidence in the task itself. Stop on mismatch. Never copy skills into prompts, import the host catalog or include credentials and raw logs. Base alone disables sharing.
+For specialized work use the verified SBX read-only store. Check `sbx skills ls --json` against the approved catalog before launch. Before dispatch, resolve provenance on the host using [placement](placement.md#skill-provenance). Give each worker its skill name, verified revision and digest. Require discovery, relevant references and applied evidence in the task itself. Stop on mismatch. Never copy skills into prompts, import the host catalog or include credentials and raw logs. Base alone disables sharing.
 
 Create explicit tasks on the coordinator. Use the actual correction task IDs as review prerequisites. A message to a completed worker is not a tracked correction.
 

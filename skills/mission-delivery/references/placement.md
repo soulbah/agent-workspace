@@ -48,6 +48,24 @@ orca orchestration worker-start --run "${RUN:?}" --task "${TASK:?}" \
 
 Require the worker to confirm pwd, role, access to selected skills and HEAD where applicable. In Mission assign one owner per clone before unblocking consumers. In Workspace verify HEAD before writing. No manual SSH.
 
+## Skill provenance
+
+Use a name from the trusted role map or a common skill. The host owns Git evidence. Use the reviewed checkout and the confirmed ready target above, with no store updates during work. For Codex:
+
+```bash
+set -eo pipefail
+box=$(jq -er '.sandboxName' <<<"$target")
+store=$(sbx skills ls --json | jq -er '.store')
+revision=$(git -C "$root" rev-parse HEAD)
+test -z "$(git -C "$root" status --porcelain -- "skills/$skill")"
+diff -qr "$root/skills/$skill" "$store/$skill"
+digest=$(git -C "$root" show "$revision:skills/$skill/SKILL.md" | shasum -a 256 | cut -d ' ' -f1)
+guest=$(sbx exec "$box" sha256sum "/home/agent/.agents/skills/$skill/SKILL.md" | cut -d ' ' -f1)
+test "$digest" = "$guest"
+```
+
+Check any required nested files too. Pass the evidence in the assignment. Do not spend a worker on discovery alone. Stop on mismatch or missing authority.
+
 ## Retention
 
 Check status first for a known instance.
