@@ -1,0 +1,6 @@
+schemaVersion: "1"
+agent: codex
+sandboxOptions:
+  cpus: 2
+  memory: 4g
+  skills: off
