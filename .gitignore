@@ -1,0 +1,17 @@
+.DS_Store
+.env*
+*.key
+*.pem
+*.log
+__pycache__/
+.venv/
+.orca/
+.sbx*/
+.claude/
+.codex/
+.agents/
+memory/
+MEMORY.md
+bot.json
+auth.json
+kubeconfig*
