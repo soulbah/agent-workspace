@@ -8,14 +8,10 @@ Create the host Lead under Bots → New bot. Use the exact name from [its SOUL](
 
 Each specialist can coordinate its own Run. Test with a scoped synthetic question, then request one isolated worker. Verify the specialist owns its Item and Run and reports directly without a Lead dispatch. When the coordinator cannot inspect the checkout itself, budget a second worker for independent review.
 
-Make the checkout available as workspace-source and both skills as skills/mission-delivery and skills/evidence-review in each coordinating bot’s home on the Mac. Manual example from the repository root for a new bot after verifying the folder and checking all three links are absent.
+After creating each bot, link the trusted checkout and its assigned skills once. Run from the repository root with the actual bot directory. The helper matches the native bot name to its SOUL, adds missing links and refuses conflicts. Omit `--link` to check without writing. Rerun after changing [assignments](../skills/roles.txt). Review obsolete links manually, since other tools also use the skills directory.
 
 ```sh
-bot="$HOME/.orca/bots/platform-lead"  # Substitute the exact bot folder and name for a specialist.
-jq -e '.name=="Platform Lead"' "$bot/bot.json" &&
-  ln -s "$(pwd -P)" "$bot/workspace-source" &&
-  ln -s "$(pwd -P)/skills/mission-delivery" "$bot/skills/mission-delivery" &&
-  ln -s "$(pwd -P)/skills/evidence-review" "$bot/skills/evidence-review"
+python3 scripts/bot-skills.py "$HOME/.orca/bots/platform-lead" --link
 ```
 
 These links follow local edits. Use a reviewed checkout protected from untrusted writes. No development skills are required. Authorize tracking, socket calls and remote dispatch in the request. For development tests select native Codex gpt-6.1-terra high. For Claude follow the [dispatch guide](../skills/mission-delivery/references/models.md) and [SBX authentication instructions](https://docs.docker.com/sandboxes-cli/agents/claude-code/). Host login does not establish worker authentication.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Render one reviewed skill and an authorized task for Orca's --spec-file.
+# Render one reviewed skill and an authorized task for an Orca task.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 skill=${1:?Supply one worker skill name and pipe the task on stdin}

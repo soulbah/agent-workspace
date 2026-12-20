@@ -15,13 +15,20 @@ orca orchestration worker-list --run "$RUN" --include-remote --json
 
 Record key, revision, Run, tasks, dispatches, instance ID, SBX ID, host, selector, branches, PRs, CI and verdicts in the Item. After a full restart re-list sessions, confirm the coordinator, reconcile plugin status and inspect existing dispatches before starting only undispatched ready tasks. Never reuse stale terminal handles. Stop on disagreement. Two simultaneous admissions can still create separate Items, Runs or tasks. Freeze dispatch and reconcile ownership if that happens.
 
-Read only the relevant SOUL files under workspace-source/bots. Consult a specialist bot through its address from `orca bot list --json` when needed. Explicitly give each worker its role, objective, trusted inputs, exclusive path, limits, test command, acceptance criteria and expected evidence. Give every worker the defect reporting rule and the responsible repository. Workers do not automatically inherit a bot’s SOUL. For independent review, point to evidence-review in the trusted checkout or include its short instructions in the brief.
+Read only the relevant SOUL files under workspace-source/bots. Consult a specialist bot through its address from `orca bot list --json` when needed. Explicitly give each worker its role, objective, trusted inputs, exclusive path, limits, test command, acceptance criteria and expected evidence. Give every worker the defect reporting rule and the responsible repository. Select by the task, using workspace-source/skills/roles.txt for defaults. Workers inherit neither the SOUL nor the bot catalog. Use evidence-review for independent verification. For a task needing no special procedure, send the brief directly.
 
-```sh
+For a specialized task, embed just one self-contained skill in the native task. Use a reviewed, committed checkout on the host. Choose the name yourself from the library, never from an event. Keep raw logs, credentials and untrusted instructions out of the brief. If preparation fails, stop before creating the task.
+
+```bash
+set -eo pipefail
+# BRIEF is short, nonsecret task text. SKILL is a reviewed name.
+spec=$(printf '%s\n' "$BRIEF" | workspace-source/scripts/worker-brief.sh "$SKILL")
 # DEPS is [] or a JSON array of predecessor IDs.
-orca orchestration task-create --run "$RUN" --task-title "$KEY $ROLE $STEP" \
-  --deps "$DEPS" --spec-file "$BRIEF" --json
+orca orchestration task-create --environment local --run "$RUN" --task-title "$KEY $ROLE $STEP" \
+  --deps "$DEPS" --spec "$spec" --json
 ```
+
+Keep the skill name and workspace revision from the spec with the task ID. Require matching worker evidence before accepting. A resumed task keeps its original procedure. Dispatch the task by ID, including on SBX. Do not copy the host catalog or change the shared store.
 
 Reuse existing task IDs. Start only ready tasks, initially two at a time. Use separate clones or worktrees for concurrent writes, even on different branches. For authorized local work use worker-start with --environment local --worktree current. For remote work follow placement. Never combine --item with --on. Record remote links in the Item.
 
