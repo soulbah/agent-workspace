@@ -1,0 +1,24 @@
+name: Feature request
+description: Describe a platform workflow that needs support.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Remove credentials, account paths and private identifiers.
+  - type: textarea
+    id: context
+    attributes:
+      label: "What are you trying to achieve?"
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: "Where does the existing workflow fall short?"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "What would demonstrate success?"
+    validations:
+      required: true

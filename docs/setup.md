@@ -20,6 +20,8 @@ Repeat for each specialist, using the exact name from its SOUL. The linker adds 
 
 ## Enable isolated work
 
+Install [Docker Sandbox Workspaces](https://github.com/soulbah/sbx-orca) through the setup command below. It provides the native plugin panel, pairing and instance lifecycle used by the bots.
+
 The verified macOS configuration uses Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.7. Install Bash, Git, Python 3, jq and curl. Sign in to Docker and configure agent authentication for the guest separately. Run these commands from the repository root.
 
 ```sh

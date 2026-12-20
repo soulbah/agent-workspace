@@ -1,0 +1,24 @@
+name: Bug report
+description: Report an unexpected result with a minimal reproduction.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Remove credentials, account paths and private identifiers.
+  - type: textarea
+    id: context
+    attributes:
+      label: "Affected release, OS and tool versions"
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: "Steps to reproduce with synthetic data"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Expected and observed results"
+    validations:
+      required: true

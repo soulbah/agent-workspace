@@ -15,3 +15,9 @@ MEMORY.md
 bot.json
 auth.json
 kubeconfig*
+/AGENTS.md
+/CLAUDE.md
+/CONTRACT.md
+/PRD*.md
+/V[0-9]*.md
+/dist/

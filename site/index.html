@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Agent Workspace</title>
+<style>
+body{font:18px/1.6 system-ui;max-width:42rem;margin:10vh auto;padding:0 1rem;color:#20242a}pre{padding:1rem;background:#f2f4f6;overflow:auto}a{color:#174f88}h1{line-height:1.15}
+</style>
+<main>
+<h1>Agent Workspace</h1>
+<p>Coordinate platform work with Orca bots and run isolated workers through <a href="https://github.com/soulbah/sbx-orca">Docker Sandbox Workspaces</a>.</p>
+<h2>Install @VERSION@</h2>
+<p>On Linux or macOS, download and inspect the installer. It checks the binary against <a href="SHA256SUMS">SHA256SUMS</a> and uses Git to create a new checkout.</p>
+<pre>curl -fsSLO https://soulbah.github.io/agent-workspace/install.sh
+cat install.sh
+sh install.sh agent-workspace</pre>
+<p>On Windows, choose the <a href="https://github.com/soulbah/agent-workspace/releases/tag/@VERSION@">AMD64 or ARM64 executable</a>. Verify its SHA-256 with <code>Get-FileHash</code> and pass a new directory name.</p>
+<p><a href="https://github.com/soulbah/agent-workspace/blob/@VERSION@/docs/setup.md">Configure your first bot</a> · <a href="https://github.com/soulbah/agent-workspace/blob/@VERSION@/SECURITY.md">Verify provenance</a></p>
+</main>
+</html>
