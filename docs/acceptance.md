@@ -1,29 +1,36 @@
 # Acceptance record — 2026-12-20
 
-Mac with 12 logical CPUs and 16 GiB RAM. Orca 1.4.315, SBX v0.57.0, community plugin soulbah.sbx-orca 2026.1220.6 at 81faf43280d6. Tests used native Codex GPT-6.1 Terra high and xhigh through ChatGPT. The remote catalog offered high and xhigh. A launch setting does not independently attest provider-side effort.
+Orca Desktop 1.4.315, SBX v0.57.0 and marketplace sbx-orca 2026.1220.7 on a 12-core, 16 GiB Mac. Tests used Codex through ChatGPT. Implementation 4ceec63, installer correction e242922. The first native guest catalog came from 92696bb. Coordinator edits followed the host checkout. Run IDs identify local evidence, not portable configuration.
 
-## Observed end to end
+| # | Requirement | Evidence and limits |
+| --- | --- | --- |
+| 1 | Setup | Repeated base setup returned the same paused automation. Four ordered pairs passed POST configuration checks after individual panel approvals. The first-install test simulates missing plugin and rejected grant. A stale local skill failed comparison. No clean OS reinstall. |
+| 2 | Bots and skills | Nine actual bot homes passed link checks. Eleven project skills installed from private Git with SBX. Guest ctx identifier reported startup inventory, non-writable files, nested model guidance and a Taskfile marker. Prior role tests at 0b73ee0 covered direct requests and independent dispatch. |
+| 3 | Placement | Workspace run identifier verified public HEAD 7fd1a60 with a clean guest and no Mac checkout mount. Mission run identifier cloned two Git bundles in the guest. The latter tested offline Git, not private network cloning. |
+| 4 | Unattended launch | Earlier Workspace prompt created and paired a worker. Fresh Platform Lead requests reused the approved Mission, with workers visible in Orca. First authorization remains separate. |
+| 5 | Orchestration | Open checkout request reproduced −100 instead of 300 cents and independently verified fix f39d1d1. The bot chose Terra high twice. Separate parallel CI exercise below covered explicit correction edges, xhigh escalation and rejection of an impossible criterion. |
+| 6 | Local and shared work | Intake Items 17–19 created no workers or sandboxes. Shared Mission task IDs matched host and guest execution inventories. |
+| 7 | Desktop recovery | run identifier survived Desktop PID 18722 → 28842 with background service and guest alive. Observer ctx identifier saw caa7490 at 17:35:34 and 17:36:35 UTC. Its report woke the same bot chat and triggered only dependent ctx identifier, which confirmed clean HEAD. No manual wake, daemon shutdown or Mac reboot. |
+| 8 | Admission and replay | Partial. Concurrent fresh deliveries in different chats created Items 17 and 18 and two Runs. Two deliveries in one existing chat reused Item 19 and run identifier. No atomic guarantee. Exact mutation replay returned the same correction ID with replayed=true. |
+| 9 | Profiles and MCP | Four Codex workers exercised the approved layers, details below. Claude plans only. Filtered chart pair passed schema and three denial checks. Dynamic discovery remains a separate access concern. |
+| 10 | Delivery | [Private draft 2](#native-evidence) received only synthetic guest commits. [Failure](#native-evidence) at b8b974d and [success](#native-evidence) at caa7490. Independent review passed. The host published Git bundles. Draft retained unmerged. |
+| 11 | Retention | Suspended after failed CI. Resume preserved SBX ID, selector, environment, commit and gateway. Previous Workspace deletion rejected false validation and succeeded after approval on its exact stopped ID. |
+| 12 | Events | Partial. One-shot automations delivered real requests and worker reports woke the bot. Creating a scoped GitHub CI trigger failed because Orca Cloud was signed out. The host verified CI via gh. No GitHub event ingestion claimed. Jira, alerts and local webhook adapter deferred. |
+| 13 | Review | Terra high workers used independent worktrees. Terra xhigh review found installer argument loss, tracked in #27. Removed skill injection after native proof. All three upstream coordinators reviewed compatibility without rerunning this exercise. No new runtime service. |
 
-| Exercise | Expected and observed |
-| --- | --- |
-| Setup and intake | Repeated setup reused the same paused AW-SYN-Intake automation. Running it on Platform Lead returned the role, two-cycle bound and local placement without a worker. |
-| Workspace | AW-SYN-WORKSPACE-1220 started from one automation prompt. The Lead provisioned and paired the public checkout, started a remote worker and verified the requested clean HEAD 7fd1a60. No intermediate approval after base authorization. Replay returned the existing Item. Two simultaneous replays after deletion also returned that Item. One Run and one successful dispatch remained. The replies repeated stale retention information from the Item. The skill now requires a status check and lifecycle updates. After reconciling the Item, another replay confirmed deletion via the socket, preserved historical evidence and started no worker. |
-| Mission | AW-SYN-MISSION-1220 reused a prepared fixture sandbox. Two workers ran in parallel on the same host in separate Git repositories. Delivery depended on both, reproduced the 45 > 40 failure and a correction reduced the timeout to 40. An independent reviewer used evidence-review, inspected histories and passed both tests. Five remote dispatches succeeded. The task listing returned four rows, so inspect worker-list too. |
-| Git and CI | Both sandbox repositories were clean after correction. The host exported only synthetic fixtures to an authorized private repository. A draft PR failed on the expected assertion at 3d274ec, passed at c1d9417 and passed again at 9b23dc8 after an English docstring change. No merge. |
-| Lifecycle | Unapproved requests failed in both modes. Workspace deletion with workValidated false returned retention_blocked while suspended. Resume preserved SBX ID, environment, selector and clean commit. After separate approval and another suspension, only the exact disposable Workspace was deleted. Mission remains suspended. |
-| Gateway | A native Codex worker in SBX compared a candidate chart against a real disposable kind release through the gateway, Douve and Helm Diff MCP. One ConfigMap changed from baseline to chart, revision 1. The release and live ConfigMap stayed unchanged. The cluster, temporary credentials and server registration were removed. See [security checks](security.md). |
+## Native evidence
 
-The initial Mission fixture directories and review skill were transferred with sbx cp. The two workers initialized repositories inside the guest. The full Git-clone exercise used Workspace. Runtime proof for review covers explicit skill use, not automatic discovery in every harness. The two remote scenarios ran before English translation of the prompts. Local intake was repeated after translation.
+In run identifier the host created tasks 17ff69c3b21d and a8ab89da6ae4 for independent edits. Check bd6542ef2c76 depended on both. Execution succeeded while the original assertion failed (45 > 40). Correction be75f0a8f945 depended on that diagnostic. Review be396f091455 depended on the correction. The 40-second ceiling was the synthetic policy change. The correction changed only the service. Remote worker-show recorded Terra xhigh for the correction. Request receipt replayed through task-create. The separate contradiction task bc1849d746ed escalated 0 versus 300 with no changes despite passing tests.
 
-The guest reported 2 CPUs and 4,074,848 KiB total memory. Available memory sampled before and during two worker sessions was 3,373,824 and 3,116,528 KiB. These snapshots are not peak measurements. Start with two workers per instance and measure before raising concurrency.
+Compare `orca orchestration task-list --run RUN --full --json` with `worker-list --include-remote` and `worker-show --environment SERVER --dispatch ID --full --json`. Remote run identifier had matching task IDs with local execution records and no host dependency edges. The host DAG is authoritative. The earlier untracked correction in run identifier did not recur. Its cause remains unknown.
 
-## Local and simulated checks
+Platform executed Task 3.50.0. Reliability ctx identifier calculated 10× burn and undefined short-window SLI. Security ctx identifier used Trivy 0.70.0 offline for secrets only. Agent Engineering ctx identifier ran Task and Vale 3.14.2 with a local rule. All guests reported two CPUs. MemAvailable snapshots in KiB were 2885616, 3222656, 3197392 and 3210928 respectively. Two parallel writers reported about 2.7 GiB available. These are samples, not peaks. Kubeconfig absence is not a live authorization test.
 
-- AW-SYN-01 used four real local Orca workers on temporary files. Two simultaneous starts against one ready review task produced one dispatch and one task_not_startable. Replaying a completed task also failed closed. Separate concurrent admissions may still create distinct tasks. No global exactly-once guarantee.
-- The standalone Python scenario uses temporary Git clones and simulated CI. It verifies the exact failure before applying the fix.
-- Eight specialized profile plans passed with and without host commands. SBX inspected three pinned mixins. Only the Codex base was provisioned and authorized. Both shipped skills passed OpenAI skill-creator validation.
+Douve 4b4fa09 and Helm Diff MCP d7f8bd3 ran from source with the [pinned policy](security.md). A single temporary registration served two authorized synthetic consumers. Wrong target, extra source and extra commit were denied. The upstream checker verified one diff text item and schema-valid output. It passed again after detaching Reliability and after Platform resume. A successful new call does not imply preservation of an upstream session.
 
-## Direct bot requests
+## Earlier evidence and limitations
+
+### Direct bot requests
 
 All nine installed roles matched their SOUL files with the native safeguards preserved. Each had both mission-delivery and evidence-review linked to the checkout. Each received a separate one-shot request at revision 0b73ee0 and owned its own Item and Run. Orca recorded two successful local dispatches per Run, all 18 admitted as native Codex gpt-6.1-terra high. The first worker inspected the request and a separate worker checked the result. The Lead scenario required explicit permission to create temporary Git fixtures. Duplicate triggers for Infrastructure and Platform Lead stopped before dispatch. Only the original sessions continued.
 
@@ -41,17 +48,7 @@ All nine installed roles matched their SOUL files with the native safeguards pre
 
 Infrastructure also resumed the suspended recovery Mission directly and dispatched a remote verifier. The worker confirmed the original directory and marker digest. This separate check exercised SBX placement without a Lead handoff.
 
-## Desktop restart and independent dispatch
-
-A one-shot automation ran Sandbox verification under a test-only Codex Terra xhigh override. The initial Luna-only conflict stopped before dispatch. The explicit owner decision resumed the same Item. No permanent bot settings changed. Neither the eight specialist bots nor Platform Lead coordinated this exercise.
-
-The bot created a native two-task DAG and dispatched a marker writer into a new Mission. The completed writer unlocked a read-only verifier, intentionally held for restart. A separate Workspace worker confirmed the clean public commit. Orca Desktop exited and reopened with a new PID and runtime ID. The background Orca Agents service and the SBX guests remained running. This was a Desktop restart, not a Mac reboot.
-
-The same bot chat, Item, Run, task IDs, dependency edge, writer transcript and retained Git worker session survived. Both plugin records matched their pre-restart digests. Native status and ensure returned the original SBX IDs, installations, environments and selectors without a new approval. After RESUME-CHECK the same bot started only the pending verifier. Two successful dispatches in total, one per task. The verifier reproduced the marker hash and the bot closed its Item.
-
-Repeat with [the recovery prompt](../tests/fixtures/recovery.txt), fresh keys and an authorized bot. Compare the Run, task-list, worker-list, worker-read, bot chats and plugin status before and after restart. Never reuse runtime-scoped terminal handles.
-
-## Patched plugin and gateway
+### Patched plugin and gateway
 
 After the Desktop test, the native development override loaded [sbx-orca PR 11](https://github.com/soulbah/sbx-orca/pull/11) at 265f4b3 with its publisher metadata. Both instance records matched the baseline. The existing base grant passed. Adding the security layer was refused and a socket authorization request failed. Real ensure, suspension and resume preserved both SBX IDs and selectors. A fresh worker read the same marker after resume. After unloading the override, the original catalog plugin was re-enabled and ensure succeeded again for both instances. Catalog build 2026.1220.6 lacks these fixes. The merged [release 2026.1220.7](https://github.com/soulbah/sbx-orca/releases/tag/v2026.1220.7) differs from the tested source only in its manifest version.
 
@@ -60,21 +57,3 @@ An earlier disposable sandbox lost its remote project registration while its fil
 The real gateway rejected extra arguments, including an optional source supplied by a worker. That worker’s dispatch succeeded despite the missing result. A corrected target-only brief produced the actual release diff. The updated Douve binary returned a generic policy denial for all three forbidden calls. The upstream Helm Diff gateway checker passed in ARM64 SBX using its native HTTP proxy.
 
 A second disposable kind release passed with the combined Douve fixes and updated Helm server. The guest verified two denials, one text diff, the advertised output schema, changed=true and release revision 1. The release and live ConfigMap remained unchanged. The cluster and temporary registration were removed. The restored Helm checker also passed against a fresh chart pair in SBX.
-
-## Released plugin retest
-
-The Mac was updated through the native community catalog to 2026.1220.7 at df37045. The publisher repository replaced the catalog mirror as the source. The catalog hash matched the local release entry. Orca reported a running non-development plugin. The original base approval passed the read-only configuration check. Setup rejected a copy at a different path and accepted the original. Both suspended instances resumed, accepted unattended ensure with unchanged identities and returned to suspended state. The Mission marker digest and clean Workspace Git commit matched the originals. Temporary automations and MCP registrations were removed.
-
-## Outstanding checks
-
-- Claude login and execution of specialized kits remain unverified. The nine role tests used Codex.
-- No live Jira, external alert, webhook, production cluster or cloud access was exercised. The initial paused automations ran manually. The specialist tests used one-shot automations. The GitHub CI exercise was separate from Orca event ingestion.
-- Initial profile authorization still requires the installed plugin panel. The PR adds preview, check and revoke through /v1/configurations. Version 2026.1220.6 does not provide it. No socket-based self-approval is assumed.
-
-## Operational library and native MCP
-
-Nine named role homes passed link checks. Eleven project skills passed format validation. At 56a07e3 nine remote Codex Terra high tasks in a shared base Mission each received a single operational skill and only the input from [its synthetic case](../tests/fixtures/skills.json). All nine reports satisfied the independent rubrics, including separating scheduling from readiness, rejecting stale CI and distinguishing no traffic from recovery. This evaluates judgment on supplied evidence. It does not establish access to a live monitoring system or cloud. A separate local Terraform 1.12.2 plan test using built-in terraform_data reproduced the 45 versus 40 assertion and passed at 40 without applying changes.
-
-A fresh Deployment chat advertised its four assigned skills. Its private Orca tool and the worker’s SBX gateway both returned the same chart comparison. The first chat encountered a temporary cleanup restriction. A second chat used the in-memory brief at bb88b93 and its worker reported the matching revision. An independent remote reviewer compared the chart templates using embedded evidence-review without a guest skill installation.
-
-The host served Douve 9470f61 with its [target-only policy](https://github.com/soulbah/douve/blob/4b4fa09742cb10d008f6aeeae1b7470ac5022379/examples/helm-diff-sbx.yaml) and Helm Diff MCP d7f8bd3. The [gateway probe](../tests/smoke/helm.py) rejected a different target, extra source and extra commit. The upstream checker confirmed one text diff and schema-valid structured output. Both native calls reported one modified ConfigMap, baseline to chart, with no additions or removals. This exercise used two charts in SBX. The earlier kind checks used a deployed release.
