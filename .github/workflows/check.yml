@@ -15,5 +15,6 @@ jobs:
           persist-credentials: false
       - run: shellcheck scripts/*.sh sandbox/tests/validate.sh
       - run: python3 tests/smoke/scenario.py
+      - run: python3 tests/fixtures/checkout/verify.py
       - run: python3 tests/smoke/repository.py
       - run: python3 tests/smoke/skills.py

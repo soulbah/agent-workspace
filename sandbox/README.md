@@ -22,7 +22,7 @@ The base retains Codex, 2 CPUs, 4 GB and `skills: off`. No `workspace`, `additio
 
 ## Remote review
 
-From the reviewed host checkout, embed `evidence-review` in the [native task brief](../skills/mission-delivery/references/coordination.md). Verify the revision and the worker’s actual findings. No project clone, shared skill store or development skill is required in the guest for this procedure.
+Each specialist layer selects `skills: readonly`. Verify the [store](../docs/setup.md#shared-skills) before launch. Give the worker its objective and evidence requirements. Verify startup discovery, a nested reference and the resulting decision. Generic base-only tests cannot rely on shared skills. Choose the union of required kits before creation. If capabilities are missing mid-mission, preserve results and review a new composition separately.
 
 ## Validation and operation
 

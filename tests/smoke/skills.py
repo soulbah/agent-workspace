@@ -1,4 +1,4 @@
-"""Verify bot links and exact one-skill delivery without touching Orca or SBX."""
+"""Verify bot links and specialist selection fixtures without touching Orca or SBX."""
 
 import json
 from pathlib import Path
@@ -48,15 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for p in directory.iterdir():
             assert p.samefile(library / p.name)
 
-render = "scripts/worker-brief.sh"
-revision = run("git", "rev-parse", "HEAD").strip()
-for name in [*cases, "evidence-review"]:
-    case = cases.get(name, {"input": "Review the fix.", "expect": "Check the failing case."})
-    brief = run(render, name, stdin=case["input"])
-    body = (library / name / "SKILL.md").read_text().strip()
-    assert body in brief and revision in brief and brief.count("\nname: ") == 1
-    assert brief.endswith(case["input"] + "\n") and case["expect"] not in brief
-for invalid in ("../bots", "missing", "mission-delivery", "slo-evaluation/../../AGENTS.md"):
-    assert not run(render, invalid, stdin="Test", ok=False)
-assert not run(render, "security-review", stdin=" ", ok=False)
-print(f"Verified {len(roles)} bot assignments and {len(cases) + 1} standalone worker skills.")
+for case in cases.values():
+    assert case["input"].strip() and case["expect"].strip()
+    assert case["expect"] not in case["input"]
+print(f"Verified {len(roles)} bot assignments and {len(cases)} specialist cases.")
