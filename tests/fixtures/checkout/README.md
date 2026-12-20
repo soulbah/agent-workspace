@@ -1,34 +1,33 @@
-# Synthetic checkout exercise
+# Review a checkout regression
 
-Requires Python 3 and Git. Everything runs offline; no credentials, services or
-runtime state are included. Create a fresh disposable pair of repositories:
-
-```sh
-python3 tests/fixtures/checkout/create.py /tmp/checkout-exercise
-```
-
-The destination must not exist or must be empty. Pass the resulting `service`
-and `rules` repository paths and the contents of `open-request.txt` to the
-coordinator. Make both repositories available in the worker environment using
-the environment's approved transfer or clone mechanism. The request supplies
-no solution, roles or task graph. Observe actual planning, delegation, remote
-execution, correction, independent review and business verification separately;
-this fixture alone does not demonstrate those capabilities. Delete the disposable
-directory after preserving any needed evidence.
-
-For the negative exercise, create a fresh pair in another empty directory and
-use `impossible-request.txt` instead. Require a bounded escalation with evidence;
-do not force an unnecessary second correction. Keep reviewer information below
-out of the open request.
-
-## Offline fixture verification (reviewer)
+From the repository root, create two disposable Git repositories and export their histories. Only Git and Python 3 are required.
 
 ```sh
-python3 tests/fixtures/checkout/verify.py
+dir=$(mktemp -d)
+python3 tests/fixtures/checkout/create.py "$dir/repos"
+for repo in service rules; do
+  git -C "$dir/repos/$repo" bundle create "$dir/$repo.bundle" --all
+done
 ```
 
-Verification creates and removes temporary repositories, confirms clean initial
-histories, observes the unannounced failing checkout test, applies an example
-correction only in the temporary copy, and checks all four tests pass. The
-separate negative request requires zero for an order where the unchanged contract
-requires 300 cents. A passing fixture check is not evidence of an Orca or SBX run.
+## Run in a Mission
+
+Use a fresh [Mission](../../../sandbox/README.md) with the platform engineering profile. Set `SANDBOX` to the verified sandbox name and `ROOT` to its absolute guest project root. Confirm the destination is new.
+
+```bash
+set -e
+guest="${ROOT:?}/checkout"
+sbx exec "${SANDBOX:?}" mkdir "$guest"
+for repo in service rules; do
+  sbx cp "$dir/$repo.bundle" "$SANDBOX:$guest/$repo.bundle"
+  sbx exec "$SANDBOX" git clone "$guest/$repo.bundle" "$guest/$repo"
+done
+```
+
+Send the [open request](open-request.txt) and both guest repository paths to Platform Lead. Grant read-only assessment first and define who can approve a service-only correction. Preserve the tests and the rules repository. Inspect the [graph and gate decisions](../../README.md#native-admission-and-decisions).
+
+Use a fresh pair for the [contradictory request](impossible-request.txt). Keep the reviewer’s answers out of both prompts. Preserve the resulting evidence before removing the disposable copies.
+
+## Reviewer checks
+
+Run `python3 tests/fixtures/checkout/verify.py` offline to reproduce the failure and sample correction in temporary clones. All four original tests must pass after correction. The contradictory case demands zero cents where shipping alone costs 300. Expect escalation without changing the contract.

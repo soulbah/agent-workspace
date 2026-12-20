@@ -1,35 +1,30 @@
-# Docker Sandboxes profiles
+# Choose an execution profile
 
-The generic test uses the base alone. For a specialized profile, register the canonical absolute paths of these files in this order:
+Use **Workspace** for a clean checkout at one commit. Use **Mission** for several repositories in one guest folder. Workers clone approved sources there. Neither mode mounts the host checkout.
 
-1. `sandbox/environments/base.sbxenv.yaml`
-2. `sandbox/environments/platform-engineering.sbxenv.yaml`
+The [base](environments/base.sbxenv.yaml) selects Codex, two CPUs, 4 GB of memory and no shared skills. The [sbx-orca plugin](https://github.com/soulbah/sbx-orca/releases/tag/v2026.1220.7) adds Orca Server and pairs the guest. Start with two workers per instance and one memory-intensive instance at a time. See [measurements](../docs/acceptance.md#native-evidence).
 
-From the repository root, `pwd -P` gives the prefix to use. Do not mount this directory in the sandbox. This profile uses Codex; select Terra and high or xhigh effort when launching through Orca, subject to availability. For Claude, add `sandbox/environments/claude.sbxenv.yaml` last and select the model at dispatch. Configure authentication for each harness using native mechanisms.
-
-Replace the second file to select a profile:
+## Add a specialist profile
 
 | Profile | Added tools | Use and limits |
 | --- | --- | --- |
-| platform-engineering | Task 3.50.0 | Taskfiles for verification; Helm and kubectl are not installed. |
-| reliability | Task 3.50.0 | Reproducible diagnostics using Taskfiles; no observability tool or metrics access is preconfigured. |
-| security | Trivy 0.70.0 | File and configuration scanning; the vulnerability database requires network access. |
-| agent-engineering | Task 3.50.0, Vale 3.14.2 | Checks and documentation linting; Vale requires suitable configuration and styles. |
+| platform-engineering | Task 3.50.0 | Taskfiles for verification. Helm and kubectl are not installed. |
+| reliability | Task 3.50.0 | Reproducible diagnostics using Taskfiles. No observability tool or metrics access is preconfigured. |
+| security | Trivy 0.70.0 | File and configuration scanning. The vulnerability database requires network access. |
+| agent-engineering | Task 3.50.0, Vale 3.14.2 | Checks and documentation linting. Vale requires suitable configuration and styles. |
 
-Task executes commands from the Taskfile: review it before use. OCI mixins are pinned by digest. Trivy requires network access to `mirror.gcr.io`, `ghcr.io` and `pkg-containers.githubusercontent.com` for its databases; Vale requires GitHub hosts for `vale sync`. Check effective policies. The kits do not add cluster credentials or MCP access.
+Task executes commands from the Taskfile: review it before use. OCI mixins are pinned by digest. Trivy requires network access to `mirror.gcr.io`, `ghcr.io` and `pkg-containers.githubusercontent.com` for its databases. Vale requires GitHub hosts for `vale sync`. Check effective policies. The kits do not add cluster credentials or MCP access.
 
-The base retains Codex, 2 CPUs, 4 GB and `skills: off`. No `workspace`, `additionalWorkspaces` or `mounts` are declared. Start with two workers per instance and one heavy instance at a time. See the [measurements](../docs/acceptance.md). Mission mode: remote workspace, with repositories cloned by workers. Workspace mode: remote checkout of the selected commit, without uncommitted local changes. The plugin adds its Orca Server kit; review its final plan before approval.
+1. Verify the [shared skills](../docs/setup.md#shared-skills). Each profile exposes the complete store read-only.
+2. Run `pwd -P` at the repository root. In Docker Sandbox Workspaces, register the absolute path to `sandbox/environments/base.sbxenv.yaml` followed by the chosen layer, for example `sandbox/environments/reliability.sbxenv.yaml`.
+3. [Review and authorize](../docs/setup.md#authorize-the-base-configuration) that exact ordered pair. Run `scripts/setup.sh reliability` for this example. Keep the approved files stable while instances depend on them.
 
-## Remote review
+## Run and resume
 
-Each specialist layer selects `skills: readonly`. Verify the [store](../docs/setup.md#shared-skills) before launch. Give the worker its objective and evidence requirements. Verify startup discovery, a nested reference and the resulting decision. Generic base-only tests cannot rely on shared skills. Choose the union of required kits before creation. If capabilities are missing mid-mission, preserve results and review a new composition separately.
+Follow [placement](../skills/mission-delivery/references/placement.md) to select the environment and workspace. A ready sandbox can still have zero workers. Check the dispatch receipt, skill provenance and results before starting another task.
 
-## Validation and operation
+Retain the instance during review and CI. Suspend it when work stops. On resume, match the instance ID, environment, selector and Git revision before continuing. If the registration is missing, preserve the files and stop. Delete only the verified instance after backup, acceptance and explicit authorization.
 
-From the repository root, run `sandbox/tests/validate.sh`. The script checks the eight native Codex/Claude plans, compares them with and without host commands, and inspects the three OCI references through SBX. It neither creates nor approves a sandbox. Plans do not resolve composition; inspecting a kit does not prove that it works with the workloads or the Orca kit. The operator must verify tool versions, effective access, the remote skill and worker launch end to end. The profiles have not yet been tested in an instance.
+## Validate a profile
 
-In the plugin panel, preview and authorize each ordered list for automatic launch. Any change to content, order or plan requires another review; retain older versions for existing instances. `ready` does not prove that a worker started. Follow the plugin contract for `ensure`, `environmentId`, `workspaceSelector` and `orca orchestration worker-start`; retrying can create a duplicate.
-
-Keep secrets in native SBX mechanisms. Retain the instance during review and CI; suspend it after work stops. Delete only after backup, validation and closure, with the confirmations required by the plugin.
-
-References: [SBX formats](https://docs.docker.com/sandboxes-cli/configuration/environment-files/), [Docker kits](https://docs.docker.com/sandboxes/kits/).
+Run `sandbox/tests/validate.sh` from the repository root. The check compares eight [environment plans](https://docs.docker.com/sandboxes-cli/configuration/environment-files/) with host commands enabled and disabled and inspects three OCI kits. It contacts registries without creating or authorizing instances. For runtime coverage, see the [four Codex exercises](../docs/acceptance.md#native-evidence).

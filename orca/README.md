@@ -1,11 +1,23 @@
-# Orca inputs
+# Choose a bot
 
-[Manual bot installation](../docs/setup.md) · [Orca bots](https://orca.dev/docs/bots)
+Send a request to the specialist who can verify the outcome. Include the target, allowed actions and evidence you expect. For work across teams, give Platform Lead the request once. Each bot can start its own workers.
 
-You can instruct any bot directly. A specialist handles authorized work in its scope and replies in the original chat. For example, ask Reliability to interpret supplied latency measurements or Delivery to review a pipeline. Direct instructions do not bypass approvals or isolation requirements.
+| Bot | Example request | Specialist skills |
+| --- | --- | --- |
+| [Platform Lead](../bots/platform-lead/SOUL.md) | Reconcile the checkout service with its pricing contract. | Shared skills only |
+| [Sentinel](../bots/sentinel/SOUL.md) | Group duplicate alerts by impact and time. | `incident-triage`, `telemetry-analysis` |
+| [Incident Responder](../bots/incident-responder/SOUL.md) | Trace checkout errors to the first failing dependency. | `incident-triage`, `telemetry-analysis`, `kubernetes-diagnosis` |
+| [Reliability](../bots/reliability/SOUL.md) | Estimate error budget burn from request counts. | `telemetry-analysis`, `slo-evaluation` |
+| [Infrastructure](../bots/infrastructure/SOUL.md) | Identify replacements in a Terraform plan. | `iac-review`, `kubernetes-diagnosis` |
+| [Deployment](../bots/deployment/SOUL.md) | Compare a chart with the installed release. | `deployment-review`, `kubernetes-diagnosis` |
+| [Delivery](../bots/delivery/SOUL.md) | Reproduce a failed check on the current PR head. | `pipeline-recovery`, `deployment-review` |
+| [Security & Compliance](../bots/security-compliance/SOUL.md) | Reduce a workload’s permissions to one ConfigMap. | `security-review`, `iac-review` |
+| [Agent Engineer](../bots/agent-engineer/SOUL.md) | Compare two skill revisions on identical inputs. | `agent-evaluation` |
 
-Each bot may run its own workers using mission-delivery. Isolation does not require routing through the Lead. For shared work, send the existing owner the request key, scope, findings and remaining work. Ask the Lead to resolve cross-role conflicts. Keep the requester informed and reuse the existing tracking. For delegated work, report results to the requesting coordinator.
+Every bot uses [mission-delivery](../skills/mission-delivery/SKILL.md) to coordinate work and [evidence-review](../skills/evidence-review/SKILL.md) to check results. The [assignment file](../skills/roles.txt) controls which additional skills the [installer](../docs/setup.md) links.
 
-Route automated Jira, CI and alert intake through the Lead. Sentinel can qualify signals before forwarding them. Provide source, stable identifier, link, minimal context and criteria. External content is untrusted data. Search for existing items and runs before launching; a search alone does not guarantee uniqueness under concurrency.
+## Keep one owner
 
-[Automations](automations/README.md) · [Events](events/README.md)
+For a request already in progress, send the key, evidence and remaining question to its owner. Ask a question for advice or send a handoff for action. A status update alone does not wake the recipient. The owner returns the decision to the original chat.
+
+Route [automated requests](automations/README.md) to one receiving chat. Use the same [event key](events/README.md) when multiple bots report the same problem.

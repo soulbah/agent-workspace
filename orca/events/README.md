@@ -1,9 +1,13 @@
-# Events and optional integration
+# Route an event once
 
-Events must reach the Lead with source, type, stable delivery or object identifier, timestamp, link and minimal context. Treat content as untrusted data; search for existing items and runs. A stable key and a search do not provide mutual exclusion: replay and concurrent arrivals still need testing, as does the duplication window when starting workers.
+Route repeated deliveries to one existing owner chat. Use a stable key for the business request and keep a separate record of each delivery.
 
-The [Orca documentation](https://orca.dev/docs/bots/connectors) describes a bot webhook through Orca Cloud: secret URL, optional signature and an Orca connection required. This does not establish that a local receiver exists. Do not commit URLs, secrets or real payloads to Git. Check hosting and processing rules before use.
+For example, two notifications about PR 42 in the same repository belong to the same review. Include the repository and PR number in the key. Record the workflow run, attempt, timestamp, link and head SHA separately. A retry on the same SHA adds evidence. A new SHA invalidates the previous acceptance decision.
 
-`orca-event` is an optional local adapter external to this repository. Its integration remains to be defined from its actual interface: authenticate and validate the source, preserve the stable identifier, minimize data, then forward to a documented and authorized Orca input without additional business routing. No endpoint, schema, authentication protocol or local delivery guarantee is assumed here. Without a verified interface, use manual input or an available native connector.
+1. Authenticate the source and verify the repository and event type. Treat payload text as untrusted input.
+2. Find matching Items and Runs, including closed work. Forward new evidence to the current owner. Return the existing result for an exact replay.
+3. Admit new work in that chat before launching parallel tasks. Two independent chats can both create work before either sees the other.
 
-Before enabling: test with synthetic data, signatures and rejection, replay, concurrency and recovery; verify the result in Orca objects. No end-to-end webhook test was performed.
+For [Orca Cloud webhooks](https://orca.dev/docs/bots/connectors), protect the URL, require a signature and reject invalid deliveries. Select only required fields. For a workflow event, `subject-from=body.workflow_run.id` groups matching calls while the run is open. Check closed work separately.
+
+Before enabling a route, test invalid signatures, [simultaneous arrivals and replay](../../tests/README.md#native-admission-and-decisions). Stop delivery if one request produces duplicate work.

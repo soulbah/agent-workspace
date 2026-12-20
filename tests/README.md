@@ -2,11 +2,23 @@
 
 ## Offline
 
-Run `python3 tests/smoke/scenario.py` from the repository root with Git and Python 3. Two temporary repositories and their clones use synthetic identities. Parallel contributions enable health checks and set a timeout of 45 against a limit of 40. Expect a specific assertion failure, a corrective commit, two passing tests, clean trees and verified histories. Temporary data is removed on exit. This simulates workers and CI locally.
+Run from the repository root with Git, Python 3 and Bash.
+
+```sh
+python3 tests/fixtures/checkout/verify.py
+python3 tests/smoke/scenario.py
+python3 tests/smoke/repository.py
+python3 tests/smoke/skills.py
+bash tests/smoke/setup.sh
+```
+
+The timeout scenario simulates workers and CI locally. Two temporary repositories and their clones use synthetic identities. Parallel contributions enable health checks and set a timeout of 45 against a limit of 40. Expect a specific assertion failure, a corrective commit, two passing tests, clean trees and verified histories. Temporary data is removed on exit.
+
+Run `sandbox/tests/validate.sh` separately with SBX and registry access to inspect the [execution profiles](../sandbox/README.md).
 
 ## Native Orca
 
-Complete [setup](../docs/setup.md). Use fresh matching keys and instance IDs for each new exercise. Reuse them only for replay. Send the relevant prompt to Platform Lead or run a paused automation with the same prompt. For example, after replacing both IDs in a temporary copy of a fixture:
+Complete [setup](../docs/setup.md). Use fresh matching keys and instance IDs for each new exercise. Reuse them only for replay. Send the relevant prompt to Platform Lead or run a paused automation with the same prompt. For an independent exercise, set `NAME` to a unique automation name and `PROMPT` to a temporary copy of the fixture with both IDs replaced.
 
 ```sh
 id=$(orca automations create --bot 'Platform Lead' --runs-in new \
@@ -17,33 +29,20 @@ orca automations run "$id" --json
 ```
 
 - [Local triage](fixtures/intake.txt) should leave the SBX inventory unchanged.
-- [Workspace](fixtures/workspace.txt) starts from a public commit. Check the exact remote HEAD and status. Repeat the same automation and verify one Item, one Run and one dispatch.
+- [Workspace](fixtures/workspace.txt) starts from a public commit. Check the exact remote HEAD and status. Replay in the same receiving chat and verify one Item, one Run and one dispatch. Running the new-chat automation twice can create two owners.
 - [Mission](fixtures/mission.txt) uses two local Git fixtures in one remote workspace. Prepare only the synthetic inputs below before sending the prompt. Verify separate repositories and independent review after correction. Use the [gateway test](../docs/security.md) separately.
 
 ### Open assessment
 
-Use [checkout](fixtures/checkout/README.md) first. Export each repository with
-`git bundle create /tmp/NAME.bundle --all` inside that repository using distinct fresh paths.
-Transfer only the bundles with `sbx cp`. Give the coordinator the guest paths and
-[open request](fixtures/checkout/open-request.txt), scope and budget. Keep the
-[contradiction](fixtures/checkout/impossible-request.txt) separate. Require escalation
-without weakening the tests. The scripted Mission below isolates graph mechanics.
+Follow the [checkout exercise](fixtures/checkout/README.md) to test independent planning. Use the scripted Mission below to inspect graph mechanics.
 
 ### Native admission and decisions
 
-Use a fresh key. For the open assessment, prepare clean guest clones and allow
-only read-only assessment until a decision. Give the owner authority to decide
-bounded service-only corrections. Keep the tests and contract immutable.
-Deliver the same request twice at the same time to one existing owner chat
-using two one-shot automations. Check both receipt timestamps and the chat ID.
-Count all matching Items and Runs, including closed ones. Require one plan,
-concurrent independent assessments, a documented decision, correction on
-demonstrated failure, and independent verification depending on the correction.
-Inspect the host DAG, guest dispatch IDs, test output and clean Git revisions.
-Repeat through two independent forwarding chats. Only the receiver admits work.
+Use a fresh key. For the open assessment, prepare clean guest clones and allow only read-only assessment until a decision. Give the owner authority to decide bounded service-only corrections. Keep the tests and contract immutable.
 
-For a separate decision probe, create a disposable read-only task on a fresh
-Run. On the coordinator, with TASK set to its ID:
+Deliver the same request twice at the same time to one existing owner chat using two one-shot automations. Check both receipt timestamps and the chat ID. Count all matching Items and Runs, including closed ones. Require one plan, concurrent independent assessments, a documented decision, correction on demonstrated failure, and independent verification depending on the correction. Inspect the host DAG, guest dispatch IDs, test output and clean Git revisions. Repeat through two independent forwarding chats. Only the receiver admits work.
+
+For a separate decision probe, create a disposable read-only task on a fresh Run. On the coordinator, with `TASK` set to its ID and `RUN` to the Run ID, inspect the task and its gates.
 
 ```sh
 orca orchestration gate-create --task "$TASK" --question 'Is the scope approved?' --json
@@ -52,15 +51,9 @@ orca orchestration gate-list --run "$RUN" --full --json
 orca orchestration task-list --run "$RUN" --json
 ```
 
-Try a permitted read-only worker launch before resolution. Require
-`task_not_startable` and zero dispatches. Resolve one gate and verify the
-task remains blocked. After both approvals, race two launches for that same
-task. Require one dispatch. Replay the successful launch with its exact
-`--retry-request` receipt and check the same dispatch again.
+Try a permitted read-only worker launch before resolution. Require `task_not_startable` and zero dispatches. Resolve one gate and verify the task remains blocked. After both approvals, race two launches for that same task. Require one dispatch. Replay the successful launch with its exact `--retry-request` receipt and check the same dispatch again.
 
-On another harmless task test a refusal. Mark the task failed **before**
-resolving the gate. Assert failed status survives resolution, starting it is
-refused and no dispatch exists. Never treat a free-text answer as enforcement.
+On another harmless task test a refusal. Mark the task failed **before** resolving the gate. Assert failed status survives resolution, starting it is refused and no dispatch exists. Never treat a free-text answer as enforcement.
 
 ### Mission fixture preparation
 
@@ -110,7 +103,7 @@ Use a read-only synthetic test Run. Follow [placement](../skills/mission-deliver
 
 Use an authorized disposable sandbox. Run [charts.py](smoke/charts.py) in a fresh empty guest directory. Use Helm Diff MCP's [sandbox source](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/docker-sandbox.md) and [chart comparison](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/local-comparison.md) for a synthetic chart pair. Follow [native registration and cleanup](../docs/security.md) on the host.
 
-In the dedicated guest with only the test route loaded, run the policy probe from the host checkout. It sends a wrong target and two extra arguments, checks for policy denials and requires an allowed comparison. Keep the upstream gateway checker for full schema and text validation.
+In the dedicated guest with only the test route loaded, run the policy probe from the host checkout. It sends a wrong target and two extra arguments, checks for policy denials and requires an allowed comparison.
 
 ```sh
 sbx exec "$SANDBOX" python3 -c "$(cat tests/smoke/helm.py)"
