@@ -51,15 +51,15 @@ For a live run, [configure your first bot](docs/setup.md), then start with the [
 <details>
 <summary><strong>Run the same exercise with bots and an independent reviewer</strong></summary>
 
-
 > Checkout sometimes discounts shipping. Compare the service with the pricing rules, reproduce the error and fix the service only. Preserve the tests. Return a reviewed commit without publishing it.
 
 With the [checkout exercise](tests/fixtures/checkout/README.md) prepared, send this request to Platform Lead with the two guest paths and the authority to run isolated workers.
 
-1. **Investigate.** The bot tracks the request in an Orca Item. Its Run holds the task graph. Independent workers inspect the rules and reproduce the failure in parallel.
-2. **Decide.** An order with 500 cents of merchandise, a 900-cent discount and 300 cents of shipping returns −100 cents. Shipping must remain payable. For this exercise, request a decision gate that holds the correction until the authorized decision maker approves its scope.
-3. **Verify.** A separate worker checks the commit against the original tests. If verification fails, the bot adds a correction and a dependent review to the same Run. The bot escalates if two correction cycles fail.
-4. **Return evidence.** The bot reports the commit, test results and outstanding decisions. The corrected total is **300 cents**. Publication, deployment and sandbox deletion require separate authority.
+![Two parallel assessments feed a decision gate. Each fix gets an independent review. A failed review creates new tasks in the same Run, with escalation after two failed cycles.](docs/checkout.svg)
+
+For this exercise, require approval before editing. The pricing rules keep shipping payable even when the discount exceeds the merchandise subtotal. For a 500-cent order, a 900-cent discount and 300-cent shipping, the total changes from **−100 to 300 cents**.
+
+The owner tracks the request in an Orca Item. Each correction adds new dependent tasks to the same Run, preserving earlier evidence. If the requirements conflict, escalate immediately. Publication, deployment and sandbox deletion require separate authority.
 
 </details>
 
