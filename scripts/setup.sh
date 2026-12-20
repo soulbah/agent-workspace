@@ -14,7 +14,7 @@ if [[ -z "$installed" ]]; then
   "$orca_cli" "$@" --json
   installed=$("$orca_cli" plugin list --json | jq -r --arg p "$plugin" '.result.plugins[] | select(.pluginKey==$p) | .version')
 fi
-[[ "$installed" = 2026.1220.6 || "$installed" = 2026.1220.7 ]] || { echo "Review sbx-orca version: $installed" >&2; exit 1; }
+[[ "$installed" = 2026.1220.7 ]] || { echo "Review sbx-orca version: $installed" >&2; exit 1; }
 # Worker activation can lag behind plugin registration.
 socket="$HOME/.sbx-orca/recipe.sock"
 if [[ ! -S "$socket" ]]; then
@@ -28,8 +28,17 @@ for attempt in {1..15}; do
   if [[ "$attempt" == 15 ]]; then echo "sbx-orca socket unavailable" >&2; exit 1; fi
   sleep 1
 done
-printf 'Base SBX: %s/sandbox/environments/base.sbxenv.yaml\n' "$(pwd -P)"
-sbx --no-input env plan --name awpreview --skip-host-commands "$PWD/sandbox/environments/base.sbxenv.yaml"
+base="$(pwd -P)/sandbox/environments/base.sbxenv.yaml"
+printf 'Base SBX: %s\n' "$base"
+sbx --no-input env plan --name awpreview --skip-host-commands "$base"
+approved=$(jq -nc --arg file "$base" '{action:"check",files:[$file]}' |
+  curl -qfsS --noproxy '*' --max-time 90 --unix-socket "$socket" \
+    -H 'Content-Type: application/json' --data-binary @- http://localhost/v1/configurations |
+  jq -r '.approved == true')
+if [[ "$approved" != true ]]; then
+  echo "Review and authorize the base configuration in Docker Sandbox Workspaces, then rerun setup." >&2
+  exit 1
+fi
 bot_home=${BOT_HOME:-"$HOME/.orca/bots/platform-lead"}
 [[ -f "$bot_home/bot.json" ]] || { echo "Create the bot manually (docs/setup.md)" >&2; exit 1; }
 bot_name=$(jq -er '.name | strings | select(length>0)' "$bot_home/bot.json")
