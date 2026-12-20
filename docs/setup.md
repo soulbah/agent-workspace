@@ -1,20 +1,21 @@
 # Mac setup
 
-Tested on Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.6. Use Bash, Git, jq, curl, Python 3, a trusted checkout at a stable path and a signed-in Docker account. Check `orca status --json`, `sbx ls`, `orca skills get orchestration` and `orca skills get orca-cli`. Use ORCA_CLI_COMMAND when provided by the managed session.
+Tested on Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.6. Use reviewed release 2026.1220.7 for plan drift and missing registration checks before unattended reuse. See [validation details](acceptance.md). Use Bash, Git, jq, curl, Python 3, a trusted checkout at a stable path and a signed-in Docker account. Check `orca status --json`, `sbx ls`, `orca skills get orchestration` and `orca skills get orca-cli`. Use ORCA_CLI_COMMAND when provided by the managed session.
 
 ## Manual bot configuration
 
 Create the host Lead under Bots → New bot. Use the exact name from [its SOUL](../bots/platform-lead/SOUL.md). Copy the role into the bot’s SOUL, preserving existing safeguards. Repeat for the other eight [roles](../bots/) when activating them. Choose an authorized harness and review permissions, connectors and project access. Leave generated bot.json, README.md and memory alone.
 
-Each specialist can coordinate its own Run. Test with a scoped synthetic question, then request one isolated worker. Verify the specialist owns its Item and Run and reports directly without a Lead dispatch.
+Each specialist can coordinate its own Run. Test with a scoped synthetic question, then request one isolated worker. Verify the specialist owns its Item and Run and reports directly without a Lead dispatch. When the coordinator cannot inspect the checkout itself, budget a second worker for independent review.
 
-Make the checkout available as workspace-source and the skill as skills/mission-delivery in each coordinating bot’s home on the Mac. Manual example from the repository root for a new bot after verifying the folder and checking both links are absent.
+Make the checkout available as workspace-source and both skills as skills/mission-delivery and skills/evidence-review in each coordinating bot’s home on the Mac. Manual example from the repository root for a new bot after verifying the folder and checking all three links are absent.
 
 ```sh
 bot="$HOME/.orca/bots/platform-lead"  # Substitute the exact bot folder and name for a specialist.
 jq -e '.name=="Platform Lead"' "$bot/bot.json" &&
   ln -s "$(pwd -P)" "$bot/workspace-source" &&
-  ln -s "$(pwd -P)/skills/mission-delivery" "$bot/skills/mission-delivery"
+  ln -s "$(pwd -P)/skills/mission-delivery" "$bot/skills/mission-delivery" &&
+  ln -s "$(pwd -P)/skills/evidence-review" "$bot/skills/evidence-review"
 ```
 
 These links follow local edits. Use a reviewed checkout protected from untrusted writes. No development skills are required. Authorize tracking, socket calls and remote dispatch in the request. For development tests select native Codex gpt-6.1-terra high. For Claude follow the [dispatch guide](../skills/mission-delivery/references/models.md) and [SBX authentication instructions](https://docs.docker.com/sandboxes-cli/agents/claude-code/). Host login does not establish worker authentication.

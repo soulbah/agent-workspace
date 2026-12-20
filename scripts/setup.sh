@@ -14,7 +14,7 @@ if [[ -z "$installed" ]]; then
   "$orca_cli" "$@" --json
   installed=$("$orca_cli" plugin list --json | jq -r --arg p "$plugin" '.result.plugins[] | select(.pluginKey==$p) | .version')
 fi
-[[ "$installed" = 2026.1220.6 ]] || { echo "Review sbx-orca version: $installed" >&2; exit 1; }
+[[ "$installed" = 2026.1220.6 || "$installed" = 2026.1220.7 ]] || { echo "Review sbx-orca version: $installed" >&2; exit 1; }
 # Worker activation can lag behind plugin registration.
 socket="$HOME/.sbx-orca/recipe.sock"
 if [[ ! -S "$socket" ]]; then
@@ -34,7 +34,9 @@ bot_home=${BOT_HOME:-"$HOME/.orca/bots/platform-lead"}
 [[ -f "$bot_home/bot.json" ]] || { echo "Create the bot manually (docs/setup.md)" >&2; exit 1; }
 bot_name=$(jq -er '.name | strings | select(length>0)' "$bot_home/bot.json")
 bot_id=$(jq -er '.id | strings | select(length>0)' "$bot_home/bot.json")
-cmp skills/mission-delivery/SKILL.md "$bot_home/skills/mission-delivery/SKILL.md"
+for file in skills/{mission-delivery,evidence-review}/SKILL.md skills/mission-delivery/references/*.md; do
+  cmp "$file" "$bot_home/$file"
+done
 [[ "$bot_home/workspace-source" -ef "$PWD" ]]
 name=AW-SYN-Intake
 if [[ "$bot_name" != "Platform Lead" ]]; then name="$name-$bot_id"; fi
