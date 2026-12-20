@@ -1,3 +1,5 @@
 schemaVersion: "1"
 kits:
   - sbx/task:3.50.0@sha256:8f10d2f5e5fd63d4a2b122cc6cd704bc397481fbdb148ca03563d88c0438799c
+sandboxOptions:
+  skills: readonly
