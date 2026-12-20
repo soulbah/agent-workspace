@@ -11,18 +11,21 @@ parser.add_argument("--link", action="store_true", help="create missing links")
 args = parser.parse_args()
 home = args.home.resolve(strict=True)
 name = json.loads((home / "bot.json").read_text())["name"]
-roles = {}
-for row in (root / "skills/roles.txt").read_text().splitlines():
-    role, *skills = row.split()
-    title = (root / "bots" / role / "SOUL.md").read_text().splitlines()[0]
-    roles[title.removeprefix("# ")] = skills
+roles = {p.read_text().splitlines()[0][2:]: p.parent.name for p in (root / "bots").glob("*/SOUL.md")}
 if name not in roles:
     parser.error("Unknown bot name")
+selected = ["mission-delivery", "evidence-review"]
+for row in (root / "skills/roles.txt").read_text().splitlines():
+    skill, *owners = row.split()
+    if roles[name] in owners:
+        if Path(skill).name != skill or skill in (".", ".."):
+            parser.error("Invalid skill name")
+        selected.append(skill)
 directory = home / "skills"
 if directory.is_symlink() or not directory.is_dir():
     parser.error("Expected a native bot skills directory")
 links = {home / "workspace-source": root}
-for skill in ["mission-delivery", "evidence-review", *roles[name]]:
+for skill in selected:
     source = root / "skills" / skill
     if not (source / "SKILL.md").is_file():
         parser.error(f"Missing skill {skill}")
