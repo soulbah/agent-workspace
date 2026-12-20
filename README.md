@@ -23,6 +23,7 @@ python3 tests/smoke/scenario.py
 python3 tests/fixtures/checkout/verify.py
 python3 tests/smoke/repository.py
 python3 tests/smoke/skills.py
+bash tests/smoke/setup.sh
 sandbox/tests/validate.sh
 ```
 

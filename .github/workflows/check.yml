@@ -18,3 +18,4 @@ jobs:
       - run: python3 tests/fixtures/checkout/verify.py
       - run: python3 tests/smoke/repository.py
       - run: python3 tests/smoke/skills.py
+      - run: bash tests/smoke/setup.sh
