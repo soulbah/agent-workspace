@@ -1,0 +1,3 @@
+Investigate and resolve the synthetic checkout regression using the two supplied
+repositories. Deliver a verified result with evidence suitable for independent
+review. Work only with these disposable inputs and do not contact external services.

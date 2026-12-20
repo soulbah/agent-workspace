@@ -13,7 +13,7 @@ for profile in platform-engineering reliability security agent-engineering; do
     printf '%s\n' "$plan" | grep -q "agent: $harness"
     printf '%s\n' "$plan" | grep -q 'sandboxOptions.memory: 4g'
     printf '%s\n' "$plan" | grep -q 'sandboxOptions.cpus: 2'
-    printf '%s\n' "$plan" | grep -q 'sandboxOptions.skills: off'
+    printf '%s\n' "$plan" | grep -q 'sandboxOptions.skills: readonly'
     printf '%s\n' "$plan" | grep -q "sbx/$kit:"
     if [ "$profile" = agent-engineering ]; then printf '%s\n' "$plan" | grep -q 'sbx/vale:'; fi
     if printf '%s\n' "$plan" | grep -Eiq 'workspace:|additionalWorkspaces|mounts:|host commands'; then

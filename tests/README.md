@@ -20,14 +20,23 @@ orca automations run "$id" --json
 - [Workspace](fixtures/workspace.txt) starts from a public commit. Check the exact remote HEAD and status. Repeat the same automation and verify one Item, one Run and one dispatch.
 - [Mission](fixtures/mission.txt) uses two local Git fixtures in one remote workspace. Prepare only the synthetic inputs below before sending the prompt. Verify separate repositories and independent review after correction. Use the [gateway test](../docs/security.md) separately.
 
+### Open assessment
+
+Use [checkout](fixtures/checkout/README.md) first. Export each repository with
+`git bundle create /tmp/NAME.bundle --all` inside that repository using distinct fresh paths.
+Transfer only the bundles with `sbx cp`. Give the coordinator the guest paths and
+[open request](fixtures/checkout/open-request.txt), scope and budget. Keep the
+[contradiction](fixtures/checkout/impossible-request.txt) separate. Require escalation
+without weakening the tests. The scripted Mission below isolates graph mechanics.
+
 ### Mission fixture preparation
 
 From the checkout root set ID to the fresh instance ID in the prompt. These commands target only that disposable Mission. In production, workers clone authorized Git sources directly.
 
 ```bash
 set -eo pipefail
-target=$(jq -nc --arg id "${ID:?}" --arg file "$(pwd -P)/sandbox/environments/base.sbxenv.yaml" \
-  '{action:"ensure",mode:"mission",instanceId:$id,files:[$file]}' |
+target=$(jq -nc --arg id "${ID:?}" --arg dir "$(pwd -P)/sandbox/environments/" \
+  '{action:"ensure",mode:"mission",instanceId:$id,files:[($dir+"base.sbxenv.yaml"),($dir+"platform-engineering.sbxenv.yaml")]}' |
   curl -qfsS --noproxy '*' --unix-socket "$HOME/.sbx-orca/recipe.sock" \
     -H 'Content-Type: application/json' --data-binary @- http://localhost/v1/instances)
 box=$(jq -er --arg id "$ID" 'select(.phase=="ready" and .instanceId==$id and .mode=="mission") | .sandboxName' <<<"$target")
@@ -41,7 +50,7 @@ for file in service/check.py service/service.json policy/policy.json; do
 done
 ```
 
-Embed evidence-review in the independent task using the [brief procedure](../skills/mission-delivery/references/coordination.md). Do not infer success from ready. Inspect worker-list with --include-remote, worker reports and Git history. For a concurrency probe, submit two worker-start calls against one ready read-only task. Require one dispatch and inspect the second response. This does not test atomic admission across separate Items.
+Request evidence-review by name in the independent task using the [brief procedure](../skills/mission-delivery/references/coordination.md). Do not infer success from ready. Inspect worker-list with --include-remote, worker reports and Git history. For a concurrency probe, submit two worker-start calls against one ready read-only task. Require one dispatch and inspect the second response. This does not test atomic admission across separate Items.
 
 ### External CI
 
@@ -49,16 +58,16 @@ Only with explicit publication approval, use a private disposable repository. Co
 
 ## Operational skills
 
-Run `python3 tests/smoke/skills.py` from a committed checkout. This checks every bot assignment, repeated linking, conflicts and the exact brief contents. It does not grade agent judgment.
+Run `python3 tests/smoke/skills.py` from a committed checkout. This checks every bot assignment, repeated linking, conflicts and the selection fixtures. It does not grade agent judgment.
 
-For behavioral tests use a fresh authorized task for each [case](fixtures/skills.json). Give the worker only the input. Keep the expected observations with the reviewer. From the trusted host checkout, for example:
+For behavioral tests use a fresh authorized task for each [case](fixtures/skills.json). Give the worker only the input. Keep the expected observations with the reviewer. From the trusted host checkout, use a specialized profile with the verified read-only store:
 
 ```bash
 set -eo pipefail
 skill=slo-evaluation
 input=$(jq -er --arg s "$skill" '.[$s].input' tests/fixtures/skills.json)
-spec=$(printf 'Read-only synthetic exercise. Use only these observations. Confirm pwd and verdict. No external actions or edits.\n%s\n' "$input" |
-  scripts/worker-brief.sh "$skill")
+spec="Read-only synthetic exercise. Use only these observations. Confirm pwd, selected skill and verdict. No external actions or edits.
+$input"
 orca orchestration task-create --environment local --run "$RUN" --task-title "$KEY $skill" --spec "$spec" --json
 ```
 

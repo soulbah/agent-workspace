@@ -20,24 +20,48 @@ socket="$HOME/.sbx-orca/recipe.sock"
 if [[ ! -S "$socket" ]]; then
   "$orca_cli" plugin open "$plugin" --json >/dev/null
 fi
+envdir="$(pwd -P)/sandbox/environments"
+files=("$envdir/base.sbxenv.yaml")
+case ${1:-base} in
+  base) ;;
+  platform-engineering|reliability|security|agent-engineering)
+    files+=("$envdir/$1.sbxenv.yaml") ;;
+  *) echo "Unknown SBX profile" >&2; exit 2 ;;
+esac
+request=$(jq -nc --args '{action:"check",files:$ARGS.positional}' "${files[@]}")
 for attempt in {1..15}; do
-  if [[ -S "$socket" ]] && curl -qs --noproxy '*' --max-time 1 --unix-socket "$socket" \
-    -o /dev/null http://localhost/v1/instances; then
+  if [[ -S "$socket" ]] && response=$(curl -qsS --fail-with-body --noproxy '*' \
+    --max-time 90 --unix-socket "$socket" -H 'Content-Type: application/json' \
+    --data-binary "$request" http://localhost/v1/configurations); then
     break
   fi
-  if [[ "$attempt" == 15 ]]; then echo "sbx-orca socket unavailable" >&2; exit 1; fi
+  if [[ "$attempt" == 15 || ( -n "${response:-}" && "$response" != *'"busy"'* ) ]]; then
+    echo "SBX configuration check failed. Inspect plugin status and file order." >&2
+    exit 1
+  fi
   sleep 1
 done
-base="$(pwd -P)/sandbox/environments/base.sbxenv.yaml"
-printf 'Base SBX: %s\n' "$base"
-sbx --no-input env plan --name awpreview --skip-host-commands "$base"
-approved=$(jq -nc --arg file "$base" '{action:"check",files:[$file]}' |
-  curl -qfsS --noproxy '*' --max-time 90 --unix-socket "$socket" \
-    -H 'Content-Type: application/json' --data-binary @- http://localhost/v1/configurations |
-  jq -r '.approved == true')
-if [[ "$approved" != true ]]; then
-  echo "Review and authorize the base configuration in Docker Sandbox Workspaces, then rerun setup." >&2
+jq -er '.plan, .approvalHash' <<<"$response"
+if ! jq -e '.approved == true' <<<"$response" >/dev/null; then
+  echo "Review and authorize the displayed files in Docker Sandbox Workspaces." >&2
   exit 1
+fi
+if (( ${#files[@]} > 1 )); then
+  inventory=$(sbx skills ls --json)
+  store=$(jq -er '.store' <<<"$inventory")
+  expected=()
+  for directory in skills/*/; do
+    skill=${directory%/}
+    expected+=("${skill#skills/}")
+  done
+  if ! diff -u <(printf '%s\n' "${expected[@]}" | LC_ALL=C sort) \
+      <(jq -r '.skills[]' <<<"$inventory" | LC_ALL=C sort); then
+    echo "Review shared skills before using this profile (docs/setup.md)." >&2
+    exit 1
+  fi
+  for skill in "${expected[@]}"; do
+    diff -qr "skills/$skill" "$store/$skill"
+  done
 fi
 bot_home=${BOT_HOME:-"$HOME/.orca/bots/platform-lead"}
 [[ -f "$bot_home/bot.json" ]] || { echo "Create the bot manually (docs/setup.md)" >&2; exit 1; }
