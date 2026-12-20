@@ -1,6 +1,6 @@
 ---
 name: iac-review
-description: Review Terraform or OpenTofu configuration and plans for infrastructure changes, drift and replacement risk.
+description: Review Terraform or OpenTofu modules, state drift and plan actions for replacement or data loss. For effective permissions or scanner findings use security review.
 ---
 
 # IaC review

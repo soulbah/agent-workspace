@@ -10,9 +10,13 @@ root = Path(__file__).resolve().parents[2]
 library = root / "skills"
 common = {"mission-delivery", "evidence-review"}
 cases = json.loads((root / "tests/fixtures/skills.json").read_text())
-roles = [line.split() for line in (library / "roles.txt").read_text().splitlines()]
-assert sorted(row[0] for row in roles) == sorted(p.parent.name for p in root.glob("bots/*/SOUL.md"))
-assert set(cases) == {s for _, *skills in roles for s in skills}
+roles = {p.parent.name: set() for p in root.glob("bots/*/SOUL.md")}
+rows = [line.split() for line in (library / "roles.txt").read_text().splitlines()]
+assert sorted(cases) == sorted(row[0] for row in rows)
+for skill, primary, *others in rows:
+    for role in [primary, *others]:
+        roles[role].add(skill)
+assert {name for name, assigned in roles.items() if not assigned} == {"platform-lead"}
 assert set(cases) | common == {p.parent.name for p in library.glob("*/SKILL.md")}
 
 
@@ -23,7 +27,7 @@ def run(*cmd, stdin="", ok=True):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    for role, *skills in roles:
+    for role, skills in roles.items():
         home = Path(tmp) / role
         directory = home / "skills"
         directory.mkdir(parents=True)
