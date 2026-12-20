@@ -29,6 +29,6 @@ python3 tests/fixtures/checkout/verify.py
 
 Verification creates and removes temporary repositories, confirms clean initial
 histories, observes the unannounced failing checkout test, applies an example
-correction only in the temporary copy, and checks all three tests pass. The
+correction only in the temporary copy, and checks all four tests pass. The
 separate negative request requires zero for an order where the unchanged contract
 requires 300 cents. A passing fixture check is not evidence of an Orca or SBX run.

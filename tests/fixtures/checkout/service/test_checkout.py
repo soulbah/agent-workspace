@@ -13,6 +13,11 @@ class CheckoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             total(100, -1, 0)
 
+    def test_requires_integer_cents(self):
+        for order in [(1.5, 0, 0), (500, 1.5, 0), (500, 0, 1.5), (True, 0, 0)]:
+            with self.subTest(order=order), self.assertRaises(TypeError):
+                total(*order)
+
 
 if __name__ == "__main__":
     unittest.main()
