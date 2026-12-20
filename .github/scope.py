@@ -9,8 +9,13 @@ if env.get("GITHUB_EVENT_NAME") == "pull_request":
     types = r"(feat|fix|docs|test|ci|build|refactor|perf|chore|revert|style)"
     if not re.fullmatch(types + r"/[a-z0-9]+(?:-[a-z0-9]+)*", env["BRANCH"]) and not env["BRANCH"].startswith("dependabot/"):
         raise SystemExit("Use a type/description branch")
-    if not re.fullmatch(types + r"(?:\([\w./-]+\))?!?: .+", env["TITLE"]):
-        raise SystemExit("Use a Conventional Commit PR title")
+    subject = re.compile(types + r"\([a-z0-9][a-z0-9._/-]*\): \S.*")
+    commits = subprocess.check_output(
+        ["git", "log", "--no-merges", "--format=%s", env["BASE"] + ".." + env["PR_HEAD"]],
+        text=True,
+    ).splitlines()
+    if not all(subject.fullmatch(title) for title in [env["TITLE"], *commits]):
+        raise SystemExit("Use type(scope): subject for commits and the PR title")
 
 base = env.get("BASE")
 full = ship = not base or base == "0" * 40
@@ -18,7 +23,7 @@ if not full:
     paths = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD"]).decode().split("\0")
     for name in filter(None, paths):
         if name.startswith(("docs/", ".github/ISSUE_TEMPLATE/")) or name in {
-            "README.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "NOTICE.md", "CHANGELOG.md",
+            "README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "NOTICE.md", "CHANGELOG.md",
             "tests/README.md", "tests/fixtures/checkout/README.md",
         }:
             continue
