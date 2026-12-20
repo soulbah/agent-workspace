@@ -2,7 +2,9 @@
 
 Agent Workspace gives platform teams a set of [Orca bots](bots/) that investigate incidents, review infrastructure changes and deliver tested fixes. Ask a specialist directly or give **Platform Lead** a cross-repository task. The receiving bot owns the request, delegates work and checks the result.
 
-Git stores [nine bot roles](bots/), [eleven skills](skills/) and [four specialist profiles](sandbox/README.md). Orca tracks requests, tasks and decisions. [sbx-orca](https://github.com/soulbah/sbx-orca/releases/tag/v2026.1220.7) provisions Docker Sandboxes (SBX) for isolated work.
+This repository provides [nine bot roles](bots/), [eleven skills](skills/) and [four specialist profiles](sandbox/README.md). Orca tracks requests, tasks and decisions.
+
+**[Docker Sandbox Workspaces (sbx-orca)](https://github.com/soulbah/sbx-orca) connects Orca to Docker Sandboxes (SBX).** The isolated workflows in this guide require the plugin. It provisions the approved environment, pairs it with Orca and restores access to the same workspace after suspension. [Setup](docs/setup.md#enable-isolated-work) checks the plugin version and the approved plan. Local triage works without it.
 
 [Set up one bot](docs/setup.md) · [Try it offline](#try-it-locally) · [Browse the roles](orca/README.md)
 
@@ -31,6 +33,8 @@ Each specialist can start workers independently. For example, if CI fails, Deliv
 [Try the comparison without a cluster](tests/README.md#native-mcp). Expect one ConfigMap change from `baseline` to `chart` and `changed=true`. A release comparison checks the stored manifest. Assess live drift separately.
 
 ## Try it locally
+
+[Release installers](https://github.com/soulbah/agent-workspace/releases) create a new checkout at the exact release commit. For the current branch, use Git directly.
 
 Run the checkout regression with Git and Python 3. This offline test creates two temporary repositories, applies a sample correction and removes both repositories on exit.
 
@@ -83,3 +87,5 @@ After initial authorization, the bot can create or reuse the approved environmen
 | Compare Helm charts without sharing cluster credentials | [Douve and Helm Diff MCP](docs/security.md) |
 | Inspect dependencies, retries and decisions | [Coordination](skills/mission-delivery/references/coordination.md) |
 | Reproduce checks or assess coverage | [Test guide](tests/README.md) · [Validation record](docs/acceptance.md) |
+
+[Contributing](CONTRIBUTING.md) · [Security and verification](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)

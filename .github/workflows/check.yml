@@ -1,21 +1,109 @@
 name: Workspace checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+
 jobs:
-  verify:
+  scope:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+      ship: ${{ steps.scope.outputs.ship }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck scripts/*.sh sandbox/tests/validate.sh
-      - run: python3 tests/smoke/scenario.py
-      - run: python3 tests/fixtures/checkout/verify.py
+          fetch-depth: 0
+      - id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+        run: python3 .github/scope.py
       - run: python3 tests/smoke/repository.py
-      - run: python3 tests/smoke/skills.py
-      - run: bash tests/smoke/setup.sh
+      - run: git diff --check HEAD^ HEAD
+      - run: shellcheck .github/build.sh scripts/*.sh sandbox/tests/validate.sh tests/smoke/setup.sh site/install.sh
+
+  test:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: go env GOOS GOARCH
+      - run: go test ./...
+      - run: go vet ./...
+      - run: python tests/fixtures/checkout/verify.py
+      - run: python tests/smoke/scenario.py
+      - run: python tests/smoke/skills.py
+      - if: runner.os != 'Windows'
+        run: bash tests/smoke/setup.sh
+
+  codeql:
+    needs: scope
+    if: needs.scope.outputs.full == 'true' && !github.event.repository.private
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      matrix:
+        language: [actions, python, go]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.language == 'go' && 'autobuild' || 'none' }}
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+
+  verify:
+    needs: [scope, test, codeql]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SCOPE: ${{ needs.scope.result }}
+          FULL: ${{ needs.scope.outputs.full }}
+          TEST: ${{ needs.test.result }}
+          CODEQL: ${{ needs.codeql.result }}
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: |
+          test "$SCOPE" = success
+          if [[ "$FULL" == true ]]; then
+            test "$TEST" = success
+            if [[ "$PRIVATE_REPO" == false ]]; then test "$CODEQL" = success; fi
+          else
+            test "$FULL" = false && test "$TEST" = skipped && test "$CODEQL" = skipped
+          fi
+
+  publish:
+    needs: [scope, verify]
+    if: github.repository == 'soulbah/agent-workspace' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private && vars.PUBLISH_ENABLED == 'true' && needs.scope.outputs.ship == 'true'
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      pages: write

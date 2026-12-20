@@ -16,21 +16,21 @@ The [test guide](../tests/README.md) reproduces these scenarios with disposable 
 | CI | A private draft PR fails at `b8b974d` and passes at `caa7490`. A GitHub `workflow_finished` notification wakes the bot on attempt 3. The coordinator verifies the missing SHA separately. |
 | Retention | Suspension during failed CI preserves the instance, environment, selector and commit on resume. Deletion rejects incomplete validation and succeeds on the approved stopped Workspace. |
 | Helm | A chart pair passes the positive check and three denial checks. A separate kind release remains unchanged after comparison. |
-| Independent review | Terra xhigh identifies lost installer arguments on first install. The regression test covers the fix at `e242922`. |
+| Independent review | Terra xhigh identifies lost installer arguments on first install. The regression test covers the fix at `e30aeb4`. |
 
 ## Native evidence
 
 ### Task graphs and decisions
 
-In `run identifier`, two deliveries arrive 9 ms apart. Platform Lead creates one Item and one Mission. Two Terra high workers reproduce the checkout failure. After scope approval, only `checkout.py` changes at `bef23fa`. A Terra xhigh reviewer verifies four original tests and 27 independent cases. The rules repository stays clean.
+Two deliveries arrive 9 ms apart. Platform Lead creates one Item and one Mission. Two Terra high workers reproduce the checkout failure. After scope approval, only `checkout.py` changes at `bef23fa`. A Terra xhigh reviewer verifies four original tests and 27 independent cases. The rules repository stays clean.
 
-The [gate probe](../tests/README.md#native-admission-and-decisions) in `run identifier` blocks dispatch until both approvals arrive. Two simultaneous starts then produce one dispatch. Replaying the successful request returns the same dispatch. **Resolving a gate with “Deny” alone makes the task ready.** Failing the task first keeps it blocked after resolution.
+The [gate probe](../tests/README.md#native-admission-and-decisions) blocks dispatch until both approvals arrive. Two simultaneous starts then produce one dispatch. Replaying the successful request returns the same dispatch. **Resolving a gate with “Deny” alone makes the task ready.** Failing the task first keeps it blocked after resolution.
 
-In `run identifier`, a successful diagnostic dispatch reports a failed assertion (45 > 40). A dependent correction reduces the service timeout to 40. Independent review passes. A separate contradictory checkout request escalates without edits despite passing tests.
+A successful diagnostic dispatch reports a failed assertion (45 > 40). A dependent correction reduces the service timeout to 40. Independent review passes. A separate contradictory checkout request escalates without edits despite passing tests.
 
 ### Recovery and replay
 
-In `run identifier`, the worker observes the same commit before and after Desktop restarts. Its report starts one verifier on the same Run. With two separate referrals from Sentinel and Reliability, Delivery admits one Item and one dispatch in `run identifier`. Corrected referrals add one correction after an invalid path.
+The worker observes the same commit before and after Desktop restarts. Its report starts one verifier on the same Run. With two separate referrals from Sentinel and Reliability, Delivery admits one Item and one dispatch. Corrected referrals add one correction after an invalid path.
 
 The [plugin recovery test](https://github.com/soulbah/sbx-orca/pull/11) preserves both sandbox identities and selectors across suspension. A missing remote registration returns `workspace_incomplete` and blocks silent replacement. Retain the original data for investigation.
 
