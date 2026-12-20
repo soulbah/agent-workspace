@@ -2,6 +2,33 @@
 
 Start with Platform Lead for cross-repository work or [choose a specialist](../orca/README.md). Local questions need Orca, a signed-in agent and the bot's assigned skills. Add SBX for isolated execution.
 
+## Install a release
+
+Use Git for the [default branch](../README.md#try-it-locally). To install a published release on Linux or macOS, download the GitHub Pages script in an empty directory and inspect it before running it.
+
+```sh
+curl -fsSLO https://soulbah.github.io/agent-workspace/install.sh
+cat install.sh
+```
+
+```sh
+sh install.sh agent-workspace
+cd agent-workspace
+```
+
+The script selects AMD64 or ARM64, checks the binary against the published SHA-256 manifest and starts the installer. Git checks out the exact release commit in a new directory. Existing directories stay untouched. To verify the build independently, use [GitHub attestations](../SECURITY.md#verify-a-release) before running the binary.
+
+On Windows, download the matching executable and `SHA256SUMS` from [Releases](https://github.com/soulbah/agent-workspace/releases). Compare the digest before running the installer. For AMD64 in PowerShell, use the following commands.
+
+```powershell
+$asset = 'agent-workspace-windows-amd64.exe'
+$entry = Select-String -Path .\SHA256SUMS -Pattern "^[0-9a-f]{64}  $([regex]::Escape($asset))$"
+if (@($entry).Count -ne 1 -or (Get-FileHash $asset).Hash -ne $entry.Line.Substring(0, 64)) { throw 'Checksum mismatch' }
+& ".\$asset" agent-workspace
+```
+
+The installers prepare the checkout only. The isolated setup below uses Orca Desktop on macOS.
+
 ## Link the bot to the checkout
 
 1. Keep the [checkout](../README.md#try-it-locally) at a stable, trusted path. Bot links follow local edits immediately.

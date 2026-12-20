@@ -34,7 +34,7 @@ Each specialist can start workers independently. For example, if CI fails, Deliv
 
 ## Try it locally
 
-[Release installers](https://github.com/soulbah/agent-workspace/releases) create a new checkout at the exact release commit. For the current branch, use Git directly.
+Use a [verified release installer](docs/setup.md#install-a-release) for a fixed revision or clone the default branch to follow the latest changes.
 
 Run the checkout regression with Git and Python 3. This offline test creates two temporary repositories, applies a sample correction and removes both repositories on exit.
 

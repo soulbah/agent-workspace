@@ -28,7 +28,7 @@
   <text x="744" y="257">Check error budget burn</text>
   <path d="M176 278V417H744V278 M460 278V316m-6 -6l6 6 6 -6 M460 386V460m-6 -6l6 6 6 -6"/>
   <rect x="222" y="318" width="476" height="68" rx="6"/>
-  <text x="460" y="345" class="head">SBX worker</text>
+  <text x="460" y="345" class="head">SBX worker via sbx-orca</text>
   <text x="460" y="370">Gateway  →  Douve  →  Helm Diff MCP</text>
   <text x="460" y="492" class="head">Platform Lead reviews all three reports</text>
   <text x="460" y="521">Accept the evidence, request a correction or escalate.</text>
