@@ -33,12 +33,15 @@ target=$(jq -nc --arg id "${ID:?}" --arg file "$(pwd -P)/sandbox/environments/ba
 box=$(jq -er --arg id "$ID" 'select(.phase=="ready" and .instanceId==$id and .mode=="mission") | .sandboxName' <<<"$target")
 root=$(jq -er '.projectRoot' <<<"$target")
 sbx exec "$box" test ! -e "$root/fixtures"
-sbx exec "$box" test ! -e /home/agent/.codex/skills/evidence-review
-sbx cp tests/fixtures "$box:$root/fixtures"
-sbx cp skills/evidence-review "$box:/home/agent/.codex/skills/evidence-review"
+# Directory copies may preserve host ownership. Create removable guest directories first.
+sbx exec "$box" mkdir "$root/fixtures"
+sbx exec "$box" mkdir "$root/fixtures/service" "$root/fixtures/policy"
+for file in service/check.py service/service.json policy/policy.json; do
+  sbx cp "tests/fixtures/$file" "$box:$root/fixtures/$file"
+done
 ```
 
-Do not infer success from ready. Inspect worker-list with --include-remote, worker reports and Git history. For a concurrency probe, submit two worker-start calls against one ready read-only task. Require one dispatch and inspect the second response. This does not test atomic admission across separate Items.
+Embed evidence-review in the independent task using the [brief procedure](../skills/mission-delivery/references/coordination.md). Do not infer success from ready. Inspect worker-list with --include-remote, worker reports and Git history. For a concurrency probe, submit two worker-start calls against one ready read-only task. Require one dispatch and inspect the second response. This does not test atomic admission across separate Items.
 
 ### External CI
 
@@ -65,4 +68,10 @@ Use a read-only synthetic test Run. Follow [placement](../skills/mission-deliver
 
 Use an authorized disposable sandbox. Run [charts.py](smoke/charts.py) in a fresh empty guest directory. Use Helm Diff MCP's [sandbox source](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/docker-sandbox.md) and [chart comparison](https://github.com/soulbah/helm-diff-mcp/blob/main/docs/local-comparison.md) for a synthetic chart pair. Follow [native registration and cleanup](../docs/security.md) on the host.
 
-Ask Deployment to apply deployment-review and compare the synthetic target through its own native tool, then have one remote worker compare the same target through the gateway. Require one modified ConfigMap, baseline removed, chart added and changed=true on both. Run the upstream gateway checker in SBX for schema validation. Separately confirm rejection of a wrong target, extra source and extra commit using disposable inputs only. Neither denial nor an empty response counts as an unchanged release. No cluster is necessary for this test.
+In the dedicated guest with only the test route loaded, run the policy probe from the host checkout. It sends a wrong target and two extra arguments, checks for policy denials and requires an allowed comparison. Keep the upstream gateway checker for full schema and text validation.
+
+```sh
+sbx exec "$SANDBOX" python3 -c "$(cat tests/smoke/helm.py)"
+```
+
+Ask Deployment to apply deployment-review and compare the synthetic target through its own native tool, then have one remote worker compare the same target through the gateway. Require one modified ConfigMap, baseline removed, chart added and changed=true on both. Run the upstream gateway checker in SBX for schema validation. Neither denial nor an empty response counts as an unchanged release. No cluster is necessary for this test.
