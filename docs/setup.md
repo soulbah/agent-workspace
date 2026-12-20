@@ -1,6 +1,6 @@
 # Mac setup
 
-Tested on Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.6. Use reviewed release 2026.1220.7 for plan drift and missing registration checks before unattended reuse. See [validation details](acceptance.md). Use Bash, Git, jq, curl, Python 3, a trusted checkout at a stable path and a signed-in Docker account. Check `orca status --json`, `sbx ls`, `orca skills get orchestration` and `orca skills get orca-cli`. Use ORCA_CLI_COMMAND when provided by the managed session.
+Tested on Orca Desktop 1.4.315, SBX v0.57.0 and Docker Sandbox Workspaces 2026.1220.7. For an older installation, review and run `orca plugin update soulbah.sbx-orca` first. Verify the publisher and release fingerprint if Orca requests approval. See [validation details](acceptance.md). Use Bash, Git, jq, curl, Python 3, a trusted checkout at a stable path and a signed-in Docker account. Check `orca status --json`, `sbx ls`, `orca skills get orchestration` and `orca skills get orca-cli`. Use ORCA_CLI_COMMAND when provided by the managed session.
 
 ## Manual bot configuration
 
@@ -22,11 +22,11 @@ These links follow local edits. Use a reviewed checkout protected from untrusted
 
 ## Native setup
 
-Run `scripts/setup.sh` from the checkout. Set BOT_HOME to the actual bot folder for a specialist. The default is Platform Lead. The script checks tools, requests plugin installation if missing, wakes an idle plugin through its native panel if the socket is missing, waits for connectivity, prints the base plan and prepares a disabled smoke automation. It never edits bots. If Orca requests approval, verify publisher soulbah, version, commit and Mac execution rights. Rerun with ORCA_PLUGIN_APPROVAL set to Orca’s fingerprint for this exact version only. Review drift before accepting changes. Inspect duplicates and mismatches without overwriting existing objects.
+Run `scripts/setup.sh` from the checkout. Set BOT_HOME to the actual bot folder for a specialist. The default is Platform Lead. The script checks tools, requests plugin installation if missing, wakes an idle plugin through its native panel if the socket is missing, waits for connectivity, prints the base plan, checks the saved grant and prepares a disabled smoke automation. It never edits bots. If Orca requests approval, verify publisher soulbah, version, commit and Mac execution rights. Rerun with ORCA_PLUGIN_APPROVAL set to Orca’s fingerprint for this exact version only. Review drift before accepting changes. Inspect duplicates and mismatches without overwriting existing objects.
 
 In Docker Sandbox Workspaces save only the canonical path of [base.sbxenv.yaml](../sandbox/environments/base.sbxenv.yaml) for testing. Preview saved configuration should show Codex, 2 CPUs, 4 GB, skills off and only the Orca Server kit, with no project mount. After review, Authorize saved configuration grants unattended use in both modes to **every process running as the same local account**. Revoke approval withdraws it. The [plugin](https://github.com/soulbah/sbx-orca/blob/main/docs/automation.md) requires this initial authorization once per configuration. Never automate the click or write to plugin storage.
 
-Review [additional profiles](../sandbox/README.md) separately, including exact paths and order. Preserve existing inputs at their original locations while their instances exist. Recheck changes before authorizing them.
+If setup reports a missing grant, rerun it after the initial panel approval. Review [additional profiles](../sandbox/README.md) separately, including exact paths and order. Preserve existing inputs at their original locations while their instances exist. Recheck changes before authorizing them.
 
 ## Verify
 

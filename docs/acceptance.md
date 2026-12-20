@@ -61,6 +61,10 @@ The real gateway rejected extra arguments, including an optional source supplied
 
 A second disposable kind release passed with the combined Douve fixes and updated Helm server. The guest verified two denials, one text diff, the advertised output schema, changed=true and release revision 1. The release and live ConfigMap remained unchanged. The cluster and temporary registration were removed. The restored Helm checker also passed against a fresh chart pair in SBX.
 
+## Released plugin retest
+
+The Mac was updated through the native community catalog to 2026.1220.7 at df37045. The publisher repository replaced the catalog mirror as the source. The catalog hash matched the local release entry. Orca reported a running non-development plugin. The original base approval passed the read-only configuration check. Setup rejected a copy at a different path and accepted the original. Both suspended instances resumed, accepted unattended ensure with unchanged identities and returned to suspended state. The Mission marker digest and clean Workspace Git commit matched the originals. Temporary automations and MCP registrations were removed.
+
 ## Outstanding checks
 
 - Claude login and execution of specialized kits remain unverified. The nine role tests used Codex.
