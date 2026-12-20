@@ -9,9 +9,9 @@ sbx version
 plugin=soulbah.sbx-orca
 installed=$("$orca_cli" plugin list --json | jq -r --arg p "$plugin" '.result.plugins[] | select(.pluginKey==$p) | .version')
 if [[ -z "$installed" ]]; then
-  set -- plugin install "$plugin" --catalog community
-  if [[ -n ${ORCA_PLUGIN_APPROVAL:-} ]]; then set -- "$@" --approve "$ORCA_PLUGIN_APPROVAL"; fi
-  "$orca_cli" "$@" --json
+  install=(plugin install "$plugin" --catalog community)
+  if [[ -n ${ORCA_PLUGIN_APPROVAL:-} ]]; then install+=(--approve "$ORCA_PLUGIN_APPROVAL"); fi
+  "$orca_cli" "${install[@]}" --json
   installed=$("$orca_cli" plugin list --json | jq -r --arg p "$plugin" '.result.plugins[] | select(.pluginKey==$p) | .version')
 fi
 [[ "$installed" = 2026.1220.7 ]] || { echo "Review sbx-orca version: $installed" >&2; exit 1; }
