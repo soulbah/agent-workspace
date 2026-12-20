@@ -1,6 +1,6 @@
 # Host coordination
 
-Load the current guide with `orca skills get orchestration`. Use the bot’s native Item tools available in this chat. Resolve incomplete searches before launching. Route repeatable intake to one existing owner chat. Separate new chats raced in live tests. A specialist receiving a direct request owns its Item and Run. For work delegated from another bot, return evidence to the parent and link any child Run. Never take over another bot’s Run.
+Load the current guide with `orca skills get orchestration`. Use the bot’s native Item tools available in this chat. Resolve incomplete searches before launching. For repeatable inputs, choose one owner chat before admission. Target it with `--runs-in chat:<id>`. Other sources forward the same stable key via `send --to bot:<name> --chat <id> --type handoff` without creating tracking or workers. If the owner chat is unavailable, stop and reconcile. Never race fresh chats. A specialist receiving a direct request owns its Item and Run. For work delegated from another bot, return evidence to the parent and link any child Run. Never take over another bot’s Run.
 
 ```sh
 orca orchestration run-current --json
@@ -27,7 +27,7 @@ orca orchestration task-create --run "$RUN" --task-title "$TITLE" --spec "$SPEC"
 
 Keep result.mutation.requestId for request-show on the original runtime. Dispatch ready tasks by ID. Verify host dependency edges and remote task and dispatch IDs. Guest Run IDs can differ. End the coordinator turn after launch; Orca wakes it on messages or events. Do not poll or create a separate graph store. Inspect receipts when messaging a finished dispatch, since it can create a follow-up task.
 
-Reuse existing task IDs. Start only ready tasks, initially two at a time. Use separate clones or worktrees for concurrent writes, even on different branches. For authorized local work use worker-start with --environment local --worktree current. For remote work follow placement. Never combine --item with --on. Record remote links in the Item.
+Reuse existing task IDs. Start only ready tasks, initially two at a time. Use separate clones or worktrees for concurrent writes, even on different branches. For authorized local work use worker-start with --environment local --worktree current. Before local dispatch, resolve workspace-source in the bot home and verify the input. Pass the canonical absolute path. Never append workspace-source to the project root or pass a Mac path to a guest. For remote work follow placement. Never combine --item with --on. Record remote links in the Item.
 
 ```sh
 orca orchestration worker-show --dispatch "$DISPATCH" --json
@@ -39,6 +39,6 @@ Check admitted agent, model, effort and first response. Treat worker_done as a r
 
 After a failed check, attach sanitized evidence to a new correction and create a dependent verification. Avoid dependencies on failed tasks that can never become ready. For dispatch failure inspect --retry-of for the same task. Escalate models on new launches only. Obtain authorization before publishing, merging, deploying, deleting or messaging externally.
 
-Use gate-create and gate-resolve for blocking decisions. Gates do not test results. Require independent evidence and green CI on the delivered SHA. Escalate on exhausted budget.
+For a blocking decision use `gate-create --task "$TASK" --question "$QUESTION"` before dispatch. Leave it pending until the authorized decision. Record it with `gate-resolve --id "$GATE" --resolution "$ANSWER"`. Even “Deny” clears a gate. For a final refusal on an undispatched task, **first** use `task-update --id "$TASK" --status failed --result "$REASON"`, verify failure, then resolve and confirm it stays failed. Never launch on refusal or uncertainty. Check every decision, dependencies and readiness before starting. Gates do not test results. Require independent evidence and green CI on the delivered SHA. Escalate on exhausted budget.
 
 Use native bot question, handoff or status messages as appropriate; status can be passive, and a handoff transfers responsibility. Bots and specialist workers have distinct roles. Link federated work to its Item and Run using supported native metadata; `worker-start --item` cannot combine with `--on`. Verify result delivery end to end.
