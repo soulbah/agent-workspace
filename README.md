@@ -10,11 +10,19 @@ After setup, send the [Workspace request](tests/fixtures/workspace.txt) with a f
 
 Git holds [roles](bots/) and [skills](skills/). Orca owns Items, Runs and dispatches. The plugin owns SBX identity. No additional service is required. Load the [mission workflow](skills/mission-delivery/SKILL.md) and [model guidance](skills/mission-delivery/references/models.md) as needed.
 
+## Operational skills
+
+Every bot has mission-delivery and evidence-review. The [role map](skills/roles.txt) lists additional skills discovered in each bot home. Platform Lead delegates by task. A specialist can own its own Run. Load only the matching procedure and use the [native task brief](skills/mission-delivery/references/coordination.md) for remote work. SBX keeps host skill sharing off. No worker installation or shared catalog is required.
+
+[Operational cases](tests/fixtures/skills.json) · [Native MCP consumption](docs/security.md)
+
 ## Checks
 
 ```sh
 python3 tests/smoke/scenario.py
+python3 tests/smoke/repository.py
+python3 tests/smoke/skills.py
 sandbox/tests/validate.sh
 ```
 
-The first check uses temporary repositories. The second verifies plans and contacts kit registries. MCP tests run separately.
+The Python checks run offline. The sandbox check verifies plans and contacts kit registries. MCP tests run separately.
