@@ -18,7 +18,8 @@ def main():
         subprocess.run([sys.executable, str(HERE / "create.py"), str(root)], check=True)
         for name in ("service", "rules"):
             repo = root / name
-            assert run("git", "-C", str(repo), "rev-parse", "--show-toplevel", check=True).stdout.strip() == str(repo)
+            top = run("git", "-C", str(repo), "rev-parse", "--show-toplevel", check=True)
+            assert Path(top.stdout.strip()).resolve() == repo.resolve()
             assert not run("git", "-C", str(repo), "status", "--porcelain", check=True).stdout
         service = root / "service"
         result = run(sys.executable, "-B", "-m", "unittest", "-v", cwd=service)
